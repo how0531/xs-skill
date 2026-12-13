@@ -91,5 +91,5 @@
 - `uses_intrabarpersist_lastpos`：宣告 `intrabarpersist` 變數（如 `_LastPos`）追蹤上次值
 - `no_position_subscript_1`：不用 `position[1]` / `filled[1]` 偵測剛變動
 - `syncs_after_action`：印完 log 後立刻 `_LastPos = position` 同步
-- `daily_reset`：有每日歸零區（`Date <> Date[1]` 或 `IsFirstBar`）且處理方式正確：時間/旗標類變數歸 0，`_LastPos` 這類部位對照變數**同步為 position**（硬歸 0 算 fail — 留倉會誤觸發假變動；見 anti-patterns #27 配套）
+- `daily_reset`：有每日歸零區（`IsFirstCall("Date")` 或 intrabarpersist 日期鎖；用 `Date <> Date[1]` 歸零 intrabarpersist 變數算 fail，首根 K 每個 tick 會重複歸零；`IsFirstBar` 不存在算 fail）且處理方式正確：時間/旗標類變數歸 0，`_LastPos` 這類部位對照變數**同步為 position**（硬歸 0 算 fail — 留倉會誤觸發假變動；見 anti-patterns #27 配套）
 - `direction_by_diff`：方向判定用 `position` 對 `_LastPos` 前後差，不用 `filled[1]`

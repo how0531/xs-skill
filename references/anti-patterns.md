@@ -16,7 +16,7 @@
 | `ExitPrice()` | `Close` 或自行紀錄 | XS 沒有出場價函數 |
 | `==`（相等比較） | `=` | XS 賦值與相等比較都用 `=` |
 | `MINVAL` (Input 屬性) | XS 不支援 | 改用條件判斷做下限檢查 |
-| `NewDay` | `Date <> Date[1]` 或 `IsFirstBar` | `NewDay` 在 XS 行為不一致 |
+| `NewDay` / `IsFirstBar` | `IsFirstCall("Date")` 或 `Date <> Date[1]` | `NewDay` 在 XS 行為不一致；`IsFirstBar` 不在官方函數清單（當日首根 K 是 `IsSessionFirstBar`） |
 | `Close of "2330"` | `GetSymbolField("2330", "收盤價")` | XS 沒有 `of` 語法 |
 
 ## 2. 變數宣告陷阱
@@ -485,7 +485,8 @@ var: intrabarpersist _LastPos(0);
 var: intrabarpersist _LoggedToday(false);
 
 // 每日歸零區（必備）：時間/旗標類歸 0，部位對照類「同步」不歸 0
-if Date <> Date[1] then begin
+// 用 IsFirstCall("Date")：當日第一次洗價只成立一次（Date <> Date[1] 會在首根 K 的每個 tick 都成立）
+if IsFirstCall("Date") then begin
     _LoggedToday = false;      // 旗標類 → 歸 false
     _LastPos = position;       // 部位對照類 → 同步為當下值（硬歸 0 留倉會誤觸發假變動）
 end;
@@ -500,7 +501,30 @@ end;
 
 **判斷準則**：要偵測的是「**這次執行 vs 上次執行**」的差異，就用 `intrabarpersist _LastX` 追蹤；要偵測的是「**這根 K vs 前一根 K**」的差異（例如「今天剛開盤」），才用 `[1]`。
 
-**配套**：所有用來追蹤狀態的 `intrabarpersist` 變數，都要在每日歸零區（`if isfirstBar then` 或 `if Date <> Date[1] then`）處理，但**「重置」的正確方式依變數性質而異**：
+**每日歸零區本身也是同一個陷阱**：`Date <> Date[1]` 是「這根 K vs 前一根 K」，逐筆洗價下會在當日**首根 K 棒的每個 tick** 都成立。一般變數每 tick 會從上一根 K 的值重算，重複歸零無害；但 `intrabarpersist` 變數會被反覆清掉，首根 K 內累加的 tick 量、剛設好的進場旗標、剛同步的 `_LastPos` 全被洗回初始值。
+
+```xs
+// ❌ 錯誤：intrabarpersist 累加器在首根 K 每個 tick 都被歸零
+var: intrabarpersist _TickVol(0);
+if Date <> Date[1] then _TickVol = 0;
+_TickVol = _TickVol + GetField("Volume", "Tick");
+
+// ✅ 正確：IsFirstCall("Date") 當日第一次洗價只成立一次，換日時點依商品交易日（股票 09:00、期貨日盤 08:45、全日盤 15:00）
+var: intrabarpersist _TickVol(0);
+if IsFirstCall("Date") then _TickVol = 0;
+_TickVol = _TickVol + GetField("Volume", "Tick");
+
+// ✅ 替代：自己記「今天已歸零」（午夜換日，全日盤夜盤要另外處理）
+var: intrabarpersist _ResetDate(0);
+if _ResetDate <> Date then begin
+    _TickVol = 0;
+    _ResetDate = Date;
+end;
+```
+
+`IsFirstCall` 要放在每次洗價都會執行到的位置，**不可**包在可能跳過首次洗價的 `if` 裡，否則該事件會被消耗掉、之後回 false（見 `xshelp/DIGEST.md` IsFirstCall 條）。
+
+**配套**：所有用來追蹤狀態的 `intrabarpersist` 變數，都要在每日歸零區（`if IsFirstCall("Date") then`）處理，但**「重置」的正確方式依變數性質而異**：
 
 - **時間/旗標類**（`_last_log_time`、`_alerted`…）→ 重置為 0／false。不重置會被昨日值卡住（例：今日定時回報整天不會印）
 - **部位對照類**（`_LastPos`…）→ **同步為當下值** `_LastPos = position;`，**不可硬歸 0** — 留倉時歸 0 會讓 `position <> _LastPos` 在開盤第一個 tick 誤觸發一筆假「變動」

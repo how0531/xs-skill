@@ -7,7 +7,7 @@
 
 `xs-skill` 是一個 **Claude Code Skill**（領域知識庫），教 Claude 撰寫 XQ 平台的
 XScript（XS）程式碼。它**沒有可執行的產品程式碼**，本體是一組 Markdown 規範文件，
-外加三支重建索引／測試用的 Python 腳本。改動幾乎都是改 Markdown。
+外加幾支重建索引／生成鏡像／測試用的 Python 腳本。改動幾乎都是改 Markdown。
 
 ## 目錄與職責
 
@@ -22,6 +22,7 @@ XScript（XS）程式碼。它**沒有可執行的產品程式碼**，本體是�
 | `references/examples-index.md` | 622 場景索引 | **自動生成，禁止手改**（見下方） |
 | `references/xshelp/*.md`（除 DIGEST） | 官方 XSHelp 全站鏡像（51 分類 / 1663 項；含選單外分類 SDT/ATTRFIELD/RESTMISC，來自站內搜尋 rest API 全面掃描） | **爬蟲生成，禁止手改**：改內容請重跑 `scripts/crawl_xshelp.py` |
 | `references/xshelp/DIGEST.md` | 全量精讀摘要（485 條限制/陷阱） | 由精讀代理批次生成；小幅修正可手改，大改建議重跑精讀流程 |
+| `references/preset/*.md` | 官方 XScript_Preset 1419 支 .xs 依類型彙整（5 檔） | **自動生成，禁止手改**：重跑 `scripts/build-preset-examples.py` |
 | `references/source/*.md` | 原始來源，供 grep 查單一場景 | 唯讀為主 |
 | `evals/` | 行為測試（evals.json + assertions.md） | 手動維護 |
 | `scripts/*.py` | 維護工具 | 手動維護 |
@@ -55,13 +56,19 @@ git diff references/examples-index.md   # 確認改動如預期
 - `XScript_實戰範例寶典_上.md`（早期 Gem prompt）**已於 2026-07-29 刪除** — 其命名規範
   與本 skill 相反、且含多個錯誤欄位名（股價自由現金流比、月頻「營收年增率」等）。
   如需考古請查 git 歷史，**不要**把它的規則抄回任何文件。
-- `XScript_Preset` 系統腳本原始碼在 **GitHub**（官方 <https://github.com/sysjust-xq/XScript_Preset>），
-  **不在本 repo**。文件中引用範例時一律指向 GitHub，不要寫 `references/xscript_preset/...`
-  這種不存在的本地路徑。
+- `XScript_Preset` 系統腳本原始碼來自 **GitHub**（官方 <https://github.com/sysjust-xq/XScript_Preset>），
+  本地彙整版在 `references/preset/<類型>.md`（由 `scripts/build-preset-examples.py` 生成）。
+  文件中引用範例時寫這個彙整檔或 GitHub 連結，不要寫 `references/xscript_preset/...` 這種不存在的路徑。
+  官方原始碼的風格（無 `_` 前綴、`value1` 暫存、函數名稱回傳）**不是**本 skill 的規範，不要抄成規則。
 - **Preset 同步基準**：本 skill 最後一次對照 Preset 是 commit `d15a415`（*.20.03，2026-09-17，
   共 1419 支 .xs）。下次同步時 `git log d15a415..HEAD --name-status` 看差異，重點看「修改」檔的
   diff（官方修正常反映語法慣例變化，例如 `retval`、var 初始值改常數），新增檔則對照
-  `references/xshelp/` 是否已涵蓋。
+  `references/xshelp/` 是否已涵蓋。最後重建本地彙整檔：
+
+  ```bash
+  git clone --depth 1 https://github.com/sysjust-xq/XScript_Preset /tmp/XScript_Preset
+  python3 scripts/build-preset-examples.py /tmp/XScript_Preset
+  ```
 
 ## 驗證
 
@@ -74,9 +81,10 @@ git diff references/examples-index.md   # 確認改動如預期
 - 欄位字串含單位後綴、頻率切換正名正確（月頻「月營收年增率」vs 季年頻「營收成長率」）
 - 欄位/函數名有疑義時以 `references/xshelp/`（官方鏡像）為準：`grep -rn "^## 名稱" references/xshelp/`
 
-兩支可重跑的腳本：
+常用的可重跑腳本：
 
 ```bash
 python3 scripts/build-examples-index.py            # 重建場景索引
 python3 scripts/write-eval-metadata.py [WORKSPACE]  # 產出 eval metadata（路徑可帶參數或用 XS_EVAL_WORKSPACE）
+python3 scripts/build-preset-examples.py <Preset路徑> # 重建 references/preset/（需先 clone 官方 Preset）
 ```

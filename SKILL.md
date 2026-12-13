@@ -70,7 +70,7 @@ XS 共五類腳本，**規範完全不同**。同一個需求換到不同類別�
 1. **參數區 (`input`)** — 名稱前加 `_`，行尾 `//` 中文註解
 2. **變數區 (`var`)** — 狀態變數用 `intrabarpersist`；只能含名稱+初始值
 3. **環境預檢區** — 頻率/資格/風險同意書檢查
-4. **每日歸零區** — `if Date <> Date[1] then begin ... end;`（當沖必備）
+4. **每日歸零區** — `if IsFirstCall("Date") then begin ... end;`（當沖必備；`intrabarpersist` 變數**不可**用 `Date <> Date[1]` 歸零，見 anti-patterns #27）
 5. **邏輯運算區** — 指標計算、跨商品引用
 6. **執行/輸出區** — `SetPosition` / `plot` / `ret+retmsg` / `OutputField`
 
@@ -81,7 +81,7 @@ XS 共五類腳本，**規範完全不同**。同一個需求換到不同類別�
 | **變數命名** | input/var 都加 `_` 前綴；避開 `daily`/`close`/`high`/`low` 等內建片段（見 anti-patterns #26） |
 | **賦值/相等** | 全用 `=`（XS 沒有 `==`） |
 | **語句結尾** | 每行 `;` |
-| **首根 K 棒** | 用 `Date <> Date[1]` 或 `IsFirstBar`，**禁用** `NewDay` |
+| **首根 K 棒** | 每日歸零用 `IsFirstCall("Date")`（逐筆洗價下當日只觸發一次）；`Date <> Date[1]` 只適合非 intrabarpersist 變數；**禁用** `NewDay`、不存在的 `IsFirstBar` |
 | **欄位字串** | `GetField` 字串必須與官方標籤 100% 一致，含括號單位（如 `"每股稅後淨利(元)"`） |
 | **欄位頻率切換** | 月頻用 `"月營收年增率"`、季年用 `"營收成長率"`（見 anti-patterns #24） |
 | **欄位正名** | `負債總額` ≠ 總負債、`資產總額` ≠ 總資產、`董監持股佔股本比例` 才是內部人（見 anti-patterns #25） |
@@ -103,7 +103,7 @@ XS 共五類腳本，**規範完全不同**。同一個需求換到不同類別�
 | `EntryPrice()` | `FilledAvgPrice` |
 | `==` (相等比較) | `=` |
 | `MINVAL` (Input 屬性) | XS 不支援 |
-| `NewDay` | `Date <> Date[1]` |
+| `NewDay` | `IsFirstCall("Date")` 或 `Date <> Date[1]` |
 
 轉換他平台策略時，**產出的 XS 程式碼區塊（含註解）不得殘留原平台語法字樣**（`strategy.entry`、`Buy`、`==` 等）— 下游使用者會整塊複製，殘留字樣會被一起帶進編輯器。新舊語法對照說明請放在程式碼區塊外的文字或表格。
 
@@ -178,6 +178,7 @@ if filled > 0 and position > 0 and filled = position and (出場條件) then Set
 | `references/anti-patterns.md` | 31 條常見錯誤對照與重構案例（含頻率切換、欄位正名、變數命名片段衝突、部位 log 方向 vs 狀態） |
 | `references/error-codes.md` | **官方錯誤代碼對照表**（指標/交易/雷達/選股四套獨立碼；含 look-ahead 守門碼、RaiseRunTimeError、最大引用不足等） |
 | `references/xshelp/INDEX.md` | **官方 XSHelp 全站鏡像索引**（51 分類 / 1663 項函數與欄位，來源 xshelp.xq.com.tw，含選單外分類 SDT/ATTRFIELD/RESTMISC） |
+| `references/preset/<類型>.md` | **官方系統腳本原始碼**（Preset 1419 支，函數/指標/自動交易/警示/選股各一檔）：想看官方怎麼寫某個指標、策略或函數時，`grep -n "^## .*關鍵字" references/preset/` 定位後讀該段，**禁止整檔 Read**；官方風格不代表本 skill 命名規範 |
 | `references/xshelp/DIGEST.md` | **全量精讀摘要**：逐項讀完萃取的 485 條限制/陷阱/特殊語意，寫碼前先掃相關分類段 |
 
 ### 官方文件鏡像（references/xshelp/ — 函數與欄位的最終權威）
@@ -207,7 +208,7 @@ grep -rn "^## 外資買賣超" references/xshelp/
 **外部資源（必要時引導使用者開啟）：**
 
 - XS 官方語法手冊：<https://xshelp.xq.com.tw/XSHelp/>
-- 官方系統腳本原始碼：<https://github.com/sysjust-xq/XScript_Preset>（1419 支 .xs，五類齊全；已同步至 *.20.03 版，2026-09-17；查系統函數實作細節時可引用）
+- 官方系統腳本原始碼：<https://github.com/sysjust-xq/XScript_Preset>（1419 支 .xs，已同步至 *.20.03 版，2026-09-17；本地全文在 `references/preset/`）
 - 量化積木：<https://github.com/sysjust-xq/XS_Blocks/>（使用者指定「量化積木」時才用）
 
 ## 程式碼風格
@@ -225,3 +226,13 @@ grep -rn "^## 外資買賣超" references/xshelp/
 3. **不可行就直說**：不要為了取悅使用者強寫不可行的腳本（例如分鐘級選股）。
 4. **先給可執行最小版**：把核心邏輯寫對，再逐步加上停損停利、濾網、防呆。
 5. **欄位字串要校驗**：寫完後先 `grep -rn "^## 欄位名" references/xshelp/`（官方鏡像，最終權威）確認欄位名稱位元級正確；輔以 `references/cheatsheet.md` §2 的頻率切換/正名對照。
+6. **修改既有腳本走「最小變更」**：使用者貼上現有腳本要求修改／增補時，只改需求涉及的行，其餘原封保留，**不要整支重寫**（除非使用者明說要重寫）。先做影響評估（會動到哪些變數、要不要新增 input、作用域是否安全），再在每個修改處用註解標出新舊對照：
+
+   ```xs
+   // [舊] _Signal = Close > Average(Close, 20);
+   // [新] 改用 EMA，反應較快（使用者需求）
+   _Signal = Close > XAverage(Close, 20);
+   ```
+
+   回覆時先列「修改摘要」（改了哪幾處、各自原因），再給完整腳本。原腳本若有本 skill 規範外的寫法（例如沒加 `_` 前綴）但與需求無關，指出即可，不擅自改。
+7. **交付時附上使用指引**：程式碼之後簡短說明（a）在 XQ 的 XScript 編輯器新增**對應類型**的腳本並貼上（類型選錯會編譯失敗或功能不符）；（b）按「編譯」，失敗就把錯誤訊息貼回來（對照 `references/error-codes.md`）；（c）依類型套用：指標加到技術分析圖、選股到選股中心、警示加入策略雷達、交易加入自動交易（並提醒先回測、確認策略屬性的安控設定）。

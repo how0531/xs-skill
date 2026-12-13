@@ -411,7 +411,7 @@ outputField1(GetField("月營收", "M"), 0, "月營收");
 
 ### XScript Preset 選股範例
 
-**資源位置：** [XScript_Preset (GitHub)](https://github.com/sysjust-xq/XScript_Preset) 的 `選股/` 目錄（**非本地檔案**，需開啟連結瀏覽）
+**資源位置：** 本地彙整檔 `references/preset/選股.md`（官方 [XScript_Preset](https://github.com/sysjust-xq/XScript_Preset) 的 `選股/` 目錄全文，先 `grep -n "^## .*關鍵字" references/preset/選股.md` 定位再讀該段）
 
 #### 📚 00.語法範例（19 個基礎範例）
 
@@ -502,7 +502,7 @@ outputField1(GetField("月營收", "M"), 0, "月營收");
 - [排行語法教學](https://www.xq.com.tw/lesson/xspractice/%E6%8E%92%E8%A1%8C%E8%AA%9E%E6%B3%95/)
 - [創掛牌新高語法](https://www.xq.com.tw/lesson/xspractice/%E9%81%B8%E8%82%A1%E4%B8%AD%E5%BF%83/)
 
-### 外部範例庫（GitHub，非本地）
+### 官方範例庫（本地 `references/preset/`，來源 GitHub）
 
 - **官方範例集：** <https://github.com/sysjust-xq/XScript_Preset> 的 `選股/` 目錄
 - **12 個專題資料夾**
