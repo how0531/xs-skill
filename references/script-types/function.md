@@ -328,7 +328,7 @@ input: Length(NumericSimple);
 
 ### XScript Preset 函數範例
 
-**資源位置：** [XScript_Preset (GitHub)](https://github.com/sysjust-xq/XScript_Preset) 的 `函數/` 目錄（**非本地檔案**，需開啟連結瀏覽）
+**資源位置：** 本地彙整檔 `references/preset/函數.md`（官方 [XScript_Preset](https://github.com/sysjust-xq/XScript_Preset) 的 `函數/` 目錄全文，先 `grep -n "^## .*關鍵字" references/preset/函數.md` 定位再讀該段）
 
 #### 📦 15 個功能類別
 
@@ -374,7 +374,7 @@ input: Length(NumericSimple);
 - [NumericRef 說明](https://xshelp.xq.com.tw/XSHelp/api?a=NumericRef&b=declaration)
 - [選擇權希臘字母應用](https://www.xq.com.tw/lesson/xspractice/)
 
-### 外部範例庫（GitHub，非本地）
+### 官方範例庫（本地 `references/preset/`，來源 GitHub）
 
 - **官方範例集：** <https://github.com/sysjust-xq/XScript_Preset> 的 `函數/` 目錄
 - **15 個功能類別**（含 *.20.01 新增的量化因子）

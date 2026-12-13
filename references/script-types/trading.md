@@ -239,7 +239,7 @@ if _StopLoss <= 0 or _TakeProfit <= 0 then
 
 ```delphi
 // 1. 每日參數歸零區
-if Date <> Date[1] then begin
+if IsFirstCall("Date") then begin
     // 狀態旗標歸零
     _EntryFlag = 0;
     _ExitFlag = 0;
@@ -398,7 +398,7 @@ if absvalue((value1 - value2) / value2 * 100) > _IndexLimit then return;
 // ==============================
 // 3.1 每日參數歸零區
 // ==============================
-if Date <> Date[1] then begin
+if IsFirstCall("Date") then begin
     _EntryFlag = 0;
     _EntryPrice = 0;
     _StopPrice = 0;
@@ -584,7 +584,7 @@ end;
 
 5. **首根 K 棒判斷**
    - 不要用 `newday` 判斷是否為當天第一根 K 棒
-   - 使用：`Date <> Date[1]` 或 `isfirstBar` ✅
+   - 使用：`IsFirstCall("Date")`（intrabarpersist 變數）或 `Date <> Date[1]`（一般變數）✅
 
 6. **跨頻率取值注意**
    - 如有需要取用前期資料且資料頻率與主頻不同時
@@ -608,7 +608,7 @@ end;
 
 ### XScript Preset 交易範例
 
-**資源位置：** [XScript_Preset (GitHub)](https://github.com/sysjust-xq/XScript_Preset) 的 `自動交易/` 目錄（**非本地檔案**，需開啟連結瀏覽）
+**資源位置：** 本地彙整檔 `references/preset/自動交易.md`（官方 [XScript_Preset](https://github.com/sysjust-xq/XScript_Preset) 的 `自動交易/` 目錄全文，先 `grep -n "^## .*關鍵字" references/preset/自動交易.md` 定位再讀該段）
 
 #### 🎯 0-基本語法（12 個核心範例）
 
@@ -706,7 +706,7 @@ end;
 - **常見錯誤**: `references/anti-patterns.md`
 - [XScript Preset Repository](https://github.com/sysjust-xq/XScript_Preset)
 
-### 外部範例庫（GitHub，非本地）
+### 官方範例庫（本地 `references/preset/`，來源 GitHub）
 
 - **官方範例集：** <https://github.com/sysjust-xq/XScript_Preset> 的 `自動交易/` 目錄
 - **12 個基本語法範例**

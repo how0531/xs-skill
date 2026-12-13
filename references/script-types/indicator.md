@@ -471,7 +471,7 @@ end;
 
 5. **首根 K 棒判斷**
    - 不要用 `newday` 判斷是否為當天第一根 K 棒
-   - 使用：`Date <> Date[1]` 或 `isfirstBar` ✅
+   - 使用：`IsFirstCall("Date")`（intrabarpersist 變數）或 `Date <> Date[1]`（一般變數）✅
 
 6. **跨頻率取值注意**
    - 如有需要取用前期資料且資料頻率與主頻不同時
@@ -488,7 +488,7 @@ end;
 
 ### XScript Preset 指標範例
 
-**資源位置：** [XScript_Preset (GitHub)](https://github.com/sysjust-xq/XScript_Preset) 的 `指標/` 目錄（**非本地檔案**，需開啟連結瀏覽）
+**資源位置：** 本地彙整檔 `references/preset/指標.md`（官方 [XScript_Preset](https://github.com/sysjust-xq/XScript_Preset) 的 `指標/` 目錄全文，先 `grep -n "^## .*關鍵字" references/preset/指標.md` 定位再讀該段）
 
 #### 📊 技術指標（83 個範例）
 
@@ -541,7 +541,7 @@ Plot2(_MR, "月營收(億)");
 
 1. **瀏覽範例**
 
-   官方範例集請至 GitHub 取得：<https://github.com/sysjust-xq/XScript_Preset>
+   官方範例集：本地 `references/preset/指標.md`（來源 <https://github.com/sysjust-xq/XScript_Preset>）
    範例索引（含路徑與關鍵字）：`references/examples-index.md`
 
 2. **學習順序建議**
@@ -561,7 +561,7 @@ Plot2(_MR, "月營收(億)");
 - **常見錯誤**: `references/anti-patterns.md`
 - [XScript Preset Repository](https://github.com/sysjust-xq/XScript_Preset)
 
-### 外部範例庫（GitHub，非本地）
+### 官方範例庫（本地 `references/preset/`，來源 GitHub）
 
 - **官方範例集：** <https://github.com/sysjust-xq/XScript_Preset> 的 `指標/` 目錄
 - **83 個技術指標範例**

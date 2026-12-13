@@ -50,6 +50,7 @@ xq-xscript/
 │   ├── extract-scenes.py                    ← 抽取並分類場景（build-examples-index 的前身/輔助）
 │   ├── build-examples-index.py             ← 由來源重建 examples-index.md（產出檔勿手改）
 │   ├── crawl_xshelp.py                      ← 爬官方 XSHelp 全站 → references/xshelp/（產出檔勿手改）
+│   ├── build-preset-examples.py             ← 官方 XScript_Preset → references/preset/（產出檔勿手改）
 │   └── write-eval-metadata.py               ← 產出各 eval 的 metadata（路徑可帶參數/環境變數）
 ├── evals/                                   ← 行為測試
 │   ├── evals.json                           ← 9 個 eval（prompt + expected_output）
@@ -64,6 +65,7 @@ xq-xscript/
     │   ├── INDEX.md                         ← 全站索引（分類 → 檔案 → 項目數）
     │   ├── DIGEST.md                        ← 全量精讀摘要：485 條限制/陷阱/特殊語意
     │   └── <分類>.md × 51                    ← 每分類一檔，每項含語法/說明/範例
+    ├── preset/                              ← **官方系統腳本原始碼**：1419 支 .xs 依類型彙整（函數/指標/自動交易/警示/選股，生成勿手改）
     ├── script-types/
     │   ├── indicator.md                     ← 指標腳本規範
     │   ├── trading.md                       ← 交易腳本規範（當沖、波段、選擇權範例）
@@ -92,7 +94,7 @@ xq-xscript/
 ## 相關資源
 
 - **XS 官方語法手冊**：<https://xshelp.xq.com.tw/XSHelp/>
-- **XScript Preset 官方範例集**：<https://github.com/sysjust-xq/XScript_Preset>（1419 支 .xs 系統腳本，五類齊全）
+- **XScript Preset 官方範例集**：<https://github.com/sysjust-xq/XScript_Preset>（1419 支 .xs 系統腳本，五類齊全；本地彙整於 `references/preset/`）
 - **量化積木 XS_Blocks**：<https://github.com/sysjust-xq/XS_Blocks/>
 - **XQ 全球贏家**：<https://www.xq.com.tw/>
 
