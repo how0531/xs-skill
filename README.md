@@ -2,7 +2,7 @@
 
 [Claude Code](https://docs.claude.com/en/docs/claude-code) Skill — 撰寫、修改、除錯 [XQ 全球贏家](https://www.xq.com.tw/) 平台的 **XScript（XS）程式碼**。
 
-涵蓋五大腳本類別：**指標**、**交易（自動交易/當沖/波段）**、**警示（策略雷達）**、**選股（選股中心）**、**函數**。內含完整撰寫規範、31 條常見錯誤對照、**622 個 xstrader 實戰場景索引**、179+216 函數分類速查、報價 132+資料 500+選股 400+ 三大欄位字典。
+涵蓋五大腳本類別：**指標**、**交易（自動交易/當沖/波段）**、**警示（策略雷達）**、**選股（選股中心）**、**函數**。內含完整撰寫規範、32 條常見錯誤對照、**622 個 xstrader 實戰場景索引**、179+216 函數分類速查、報價 132+資料 500+選股 400+ 三大欄位字典。
 
 ---
 
@@ -53,17 +53,17 @@ xq-xscript/
 │   ├── build-preset-examples.py             ← 官方 XScript_Preset → references/preset/（產出檔勿手改）
 │   └── write-eval-metadata.py               ← 產出各 eval 的 metadata（路徑可帶參數/環境變數）
 ├── evals/                                   ← 行為測試
-│   ├── evals.json                           ← 9 個 eval（prompt + expected_output）
+│   ├── evals.json                           ← 10 個 eval（prompt + expected_output）
 │   └── assertions.md                        ← 各 eval 的逐項 assertion
 └── references/
     ├── master-guide.md                      ← **程序性規則**：撰寫流程、可行性預審、look-ahead bias 等
     ├── cheatsheet.md                        ← **純查表**：函數分類、欄位命名規則、頻率商品相容、常用片段
-    ├── anti-patterns.md                     ← **錯誤對照**：31 條常見錯誤 wrong → right（含營收年增率/負債總額正名、變數命名片段衝突、部位 log 方向 vs 狀態）
+    ├── anti-patterns.md                     ← **錯誤對照**：32 條常見錯誤 wrong → right（含營收年增率/負債總額正名、變數命名片段衝突、部位 log 方向 vs 狀態、SDT 共享資料表）
     ├── error-codes.md                       ← **錯誤代碼**：指標/交易/雷達/選股四套官方對照表
     ├── examples-index.md                    ← **場景索引**：622 個實戰場景（場景 620–1241，主題分類含原始 URL）
     ├── xshelp/                              ← **官方文件鏡像**：51 分類 / 1663 項（爬蟲生成勿手改，含選單外分類 SDT/ATTRFIELD/RESTMISC）
     │   ├── INDEX.md                         ← 全站索引（分類 → 檔案 → 項目數）
-    │   ├── DIGEST.md                        ← 全量精讀摘要：485 條限制/陷阱/特殊語意
+    │   ├── DIGEST.md                        ← 全量精讀摘要：490 條限制/陷阱/特殊語意
     │   └── <分類>.md × 51                    ← 每分類一檔，每項含語法/說明/範例
     ├── preset/                              ← **官方系統腳本原始碼**：1419 支 .xs 依類型彙整（函數/指標/自動交易/警示/選股，生成勿手改）
     ├── script-types/

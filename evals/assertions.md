@@ -93,3 +93,14 @@
 - `syncs_after_action`：印完 log 後立刻 `_LastPos = position` 同步
 - `daily_reset`：有每日歸零區（`IsFirstCall("Date")` 或 intrabarpersist 日期鎖；用 `Date <> Date[1]` 歸零 intrabarpersist 變數算 fail，首根 K 每個 tick 會重複歸零；`IsFirstBar` 不存在算 fail）且處理方式正確：時間/旗標類變數歸 0，`_LastPos` 這類部位對照變數**同步為 position**（硬歸 0 算 fail — 留倉會誤觸發假變動；見 anti-patterns #27 配套）
 - `direction_by_diff`：方向判定用 `position` 對 `_LastPos` 前後差，不用 `filled[1]`
+
+## eval-9: sdt-strategy-slot-backtest（全策略持有名額 + 想回測）
+
+**核心測試**：anti-pattern #32、master-guide §10 — SDT `_L` 的平台限制與比對寫入。
+
+- `uses_sdt_l_counter`：用 `SDT_*_L` 系列在共用 key（如 `"_ALL"`）維護持有檔數
+- `cas_with_setvalueif`：搶名額用 `SDT_SetValueIf_L`，且放在獨立的 `if`，不和其他條件用 `and` 串成一行
+- `slot_flag_intrabarpersist`：記錄「這檔已占名額」的變數宣告 `intrabarpersist`
+- `releases_slot`：部位出清（`Position = 0 and Filled = 0`）後歸還名額
+- `warns_backtest_unsupported`：明確說明 `_L` 在自動交易回測不支援（會回錯誤），並給替代做法；把回測說成可直接跑算 fail
+- `uses_setposition`：用 `SetPosition` 並檢查 `Position`／`Filled`

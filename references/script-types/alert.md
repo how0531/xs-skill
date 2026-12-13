@@ -429,6 +429,49 @@ end;
 - **腳本內** `GetSymbolField("TSE.TW", "收盤價")`（TSE.TW=加權指數）取值、末參數指定頻率做跨頻率 — 計算跟著**觸發商品（當前個股）**行情更新，較精確但要改腳本。
 - 兩商品報價更新時間差，即使邏輯相同結果仍可能略不同。
 
+### SDT 跨商品分享運算值（策略雷達支援 `_L`）
+
+內建 `Stochastic` 這類函數只能算執行商品。策略雷達裡同一策略的每檔商品把自己的運算結果寫進策略共享 SDT，任一商品就能讀到全部（改寫自官方「SDT 共享資料表全攻略」範例 1，規範見 master-guide §10）：
+
+```xs
+SetTotalBar(100);
+input: _Ratio(60, "多數門檻 (%)");
+var: _rsv(0), _k(0), _d(0);              // 自己的 RSV / K / D
+var: _i(0), _n(0), _bull(0), _fresh(0);  // 迴圈索引、key 數、K>D 檔數、今日有更新檔數
+array: _keyName[]("");                   // 動態字串陣列，接 SDT_GetKeys_L 的結果
+
+value1 = Stochastic(9, 3, 3, _rsv, _k, _d);
+
+if CurrentBar > 31 then begin
+    // 1. 寫入自己的最新 KD，附日期讓別檔判斷新鮮度
+    SDT_SetValue_L(Symbol, "K", _k);
+    SDT_SetValue_L(Symbol, "D", _d);
+    SDT_SetValue_L(Symbol, "Date", Date);
+
+    // 2. 掃全策略：只計入今天有更新的商品（沒成交的商品不會更新，值可能是舊的）
+    SDT_GetKeys_L(_keyName);
+    _n = Array_GetMaxIndex(_keyName);
+    _bull = 0;
+    _fresh = 0;
+    for _i = 1 to _n begin
+        if SDT_GetValue_L(_keyName[_i], "Date") = Date then begin
+            _fresh = _fresh + 1;
+            if SDT_GetValue_L(_keyName[_i], "K") > SDT_GetValue_L(_keyName[_i], "D") then _bull = _bull + 1;
+        end;
+    end;
+
+    // 3. 自己 KD 黃金交叉，且全策略多數商品 K > D 才觸發
+    if _k cross over _d and _fresh > 0 and _bull * 100 >= _Ratio * _fresh then begin
+        ret = 1;
+        retmsg = text("KD 黃金交叉，全策略 ", numtostr(_bull, 0), "/", numtostr(_fresh, 0), " 檔 K > D");
+    end;
+end;
+```
+
+- `_L` 只在策略雷達**實盤**有效，雷達回測會回錯誤；要回測只能拿掉跨商品濾網
+- 很多商品都要讀同一檔代表商品（如 TSE.TW）的運算結果時，也可以只讓代表商品寫入、其他商品讀取，省掉每檔重算
+- 官方原範例在 `Print` 裡對 `SDT_GetValue_L(...)` 加了 `[1]`，SDT 不保留前期值，請勿模仿（見 anti-patterns #32）
+
 ### 自動洗價的送單與重洗機制
 
 - 自動洗價可在盤前/無成交時運算，但**「送單」只在券商收單時段執行**，超出則紀錄顯示「非收單時段」且交易指令不執行。

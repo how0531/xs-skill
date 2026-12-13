@@ -1135,4 +1135,49 @@ if GetInfo("IsRealTime") = 1 and Condition1 and Condition3
 end;
 ```
 
-三個要點：① 市價單無法預知成交價，**送單時先用漲停價估占用資金**（保守），**成交後再以 `FilledAvgPrice` 更新**為實際成本；② 台股張數要 `× 1000` 換股數算金額；③ 跨商品「先讀 `_usedFund` 再決定下單」有競態風險，資金控管這種強一致需求，關鍵寫入可改用 `SDT_SetValueIf_L` 保證原子性。
+三個要點：① 市價單無法預知成交價，**送單時先用漲停價估占用資金**（保守），**成交後再以 `FilledAvgPrice` 更新**為實際成本；② 台股張數要 `× 1000` 換股數算金額；③ 跨商品「先讀 `_usedFund` 再決定下單」有競態風險，資金控管這種強一致需求，關鍵寫入可改用 `SDT_SetValueIf_L` 保證原子性（寫法見 §15）。
+
+## 15. SDT 比對寫入：全策略最多同時持有 N 檔（名額鎖）
+
+§14 的資金控管是「先讀總額再下單」，多檔同時觸發時可能一起超過上限。需要**硬上限**時，把名額做成計數器，用 `SDT_SetValueIf_L` 搶名額：只有「讀到的值寫入前沒被別檔改掉」的那檔會成功。
+
+```xs
+input: _MaxHold(3, "全策略最多持有檔數"), _Qty(1, "下單張數");
+var: intrabarpersist _HasSlot(false);   // 這檔是否已占用名額
+var: _cur(0);                           // 讀到的目前持有檔數
+
+// 0. 初始化共用計數器（已存在就不覆寫，避免重啟的商品把別人占的名額清掉）
+once begin
+    if not SDT_HasKey_L("_ALL") then SDT_SetValue_L("_ALL", "持有檔數", 0);
+end;
+
+// 1. 進場：先搶名額，搶到才下單
+condition1 = Close cross over Average(Close, 10);
+if GetInfo("IsRealTime") = 1 and condition1 and Position = 0 and Filled = 0 and _HasSlot = false then begin
+    _cur = SDT_GetValue_L("_ALL", "持有檔數");
+    if _cur < _MaxHold then begin
+        if SDT_SetValueIf_L("_ALL", "持有檔數", _cur + 1, _cur) then begin
+            _HasSlot = true;
+            SetPosition(_Qty, Market);
+        end;
+    end;
+end;
+
+// 2. 出場
+condition2 = Close cross under Average(Close, 10);
+if GetInfo("IsRealTime") = 1 and condition2 and Position > 0 then SetPosition(0, Market);
+
+// 3. 完全出清後歸還名額；被搶就留到下次洗價再試
+if _HasSlot and Position = 0 and Filled = 0 then begin
+    _cur = SDT_GetValue_L("_ALL", "持有檔數");
+    if SDT_SetValueIf_L("_ALL", "持有檔數", _cur - 1, _cur) then _HasSlot = false;
+end;
+```
+
+要點：
+
+- `SDT_SetValueIf_L` 放在獨立的 `if`，不和 `_cur < _MaxHold` 用 `and` 串接（原因見 anti-patterns #32）
+- `_HasSlot` 必須 `intrabarpersist`，否則下一次洗價就忘了自己占過名額，會重複歸還
+- key `"_ALL"` 是自訂字串，不是商品代碼；SDT 的 key 本來就可以是任何字串
+- `_L` 只能在自動交易**實盤**執行，回測會回錯誤；要先回測，請把名額鎖拿掉、改在回測報告看最大同時持倉
+- 官方範例 2 原文的變數名大小寫與底線不一致（宣告 `_AVAILABLE_FUNDS`、`_TRADE_NUM`，內文寫 `_availableFunds`、`_tradeNum`），照抄會編譯失敗；§14 已改成一致寫法
