@@ -86,7 +86,7 @@ xq-xscript/
 ## 重點功能
 
 - ✅ **強制檢核流程** — 接到需求先做頻率限制、商品支援、跨頻率/跨商品、逐筆洗價、張數轉換五項可行性預審
-- ✅ **禁用語法守門** — 自動攔截 `MarketPosition` / `Buy` / `Sell` / `BarsSinceEntry` / `MINVAL` / `NewDay` / `==` 等 MultiCharts/PineScript 語法
+- ✅ **禁用語法守門** — 自動攔截 `MarketPosition` / `BarsSinceEntry` / `MINVAL` / `NewDay` / `==` 等 MultiCharts/PineScript 語法；MultiCharts 的 `Buy`/`Sell` 改寫成 `SetPosition`（XS 同名函數是相對加減碼，語意不同）
 - ✅ **Look-ahead Bias 防呆** — 盤中盤後資料的 `[0]` vs `[1]` 黑名單
 - ✅ **欄位精確比對** — `GetField` 字串必須與官方標籤位元級匹配，包含括號單位
 - ✅ **欄位頻率切換**：月頻用 `"月營收年增率"`、季年用 `"營收成長率"`；`"負債總額"` 不是「總負債」 — 寫錯靜默回 0

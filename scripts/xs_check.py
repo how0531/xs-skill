@@ -30,11 +30,11 @@ PRESET_FUNC = os.path.join(SKILL_DIR, "references", "preset", "函數.md")
 
 BANNED = {
     "marketposition": "XS 沒有 MarketPosition，改用 Position",
-    "newday": "XS 不用 NewDay，每日歸零用 IsFirstCall(\"Date\")",
+    "newday": "NewDay 不在官方函數清單，每日歸零用 IsFirstCall(\"Date\")",
     "isfirstbar": "IsFirstBar 不在官方函數清單；每日歸零用 IsFirstCall(\"Date\")，當日首根 K 用 IsSessionFirstBar",
-    "barssinceentry": "XS 沒有 BarsSinceEntry，改用 GetBarOffset(FilledEntryDate)",
+    "barssinceentry": "XS 沒有 BarsSinceEntry，改用 GetBarOffset(FilledEntryDate, FilledEntryTime)",
     "entryprice": "XS 沒有 EntryPrice，改用 FilledAvgPrice",
-    "exitprice": "XS 沒有 ExitPrice，自行記錄出場價",
+    "exitprice": "XS 沒有 ExitPrice，最近一筆成交價用 FilledRecordPrice(FilledRecordCount)",
     "minval": "XS 的 input 不支援 MINVAL，改在主體做條件檢查",
 }
 DECL_KEYWORDS = {"input", "inputs", "var", "vars", "variable", "variables", "array", "arrays", "group"}

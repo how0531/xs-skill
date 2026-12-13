@@ -10,14 +10,58 @@
 | ❌ 錯誤（其他平台語法） | ✅ XS 正確寫法 | Why |
 |---|---|---|
 | `MarketPosition` | `Position` | XS 沒有 `MarketPosition` 函數 |
-| `Buy / Sell / Short / Cover` | `SetPosition(口數)` | XS 統一用 `SetPosition` 管理部位，正數做多、負數做空、0 平倉 |
-| `BarsSinceEntry` | `GetBarOffset(FilledEntryDate)` | XS 無此內建變數，需透過進場日期計算 |
-| `EntryPrice()` | `FilledAvgPrice` | XS 用 `FilledAvgPrice` 表示成交均價 |
-| `ExitPrice()` | `Close` 或自行紀錄 | XS 沒有出場價函數 |
+| MultiCharts 的 `Buy` / `Sell` / `SellShort` / `BuyToCover` 直譯成 XS 同名函數 | `SetPosition(目標部位)` | XS **有** `Buy`／`Sell`／`Short`／`Cover`，但語意是「相對加減碼」：`Buy(N)` 等於 `SetPosition(Position + N)`，條件連續成立就會一直加碼（見下方說明）。本 skill 統一用絕對目標部位的 `SetPosition`，官方 Preset 的 64 支自動交易腳本也全數用 `SetPosition` |
+| `BarsSinceEntry` | `GetBarOffset(FilledEntryDate, FilledEntryTime)` | XS 沒有此名稱；`GetBarOffset(日期, 時間)` 回傳該時點的相對 K 棒位置。日線以上可省略時間，分鐘線**必須**帶 `FilledEntryTime`，否則只定位到進場當天 |
+| `EntryPrice()` | `FilledAvgPrice` | XS 沒有此名稱；`FilledAvgPrice` 是目前未平倉部位的先進先出成本，部位歸 0 時回傳 0 |
+| `ExitPrice()` | `FilledRecordPrice(FilledRecordCount)` | XS 沒有此名稱，但有 `FilledRecord*` 成交紀錄函數族：最後一筆成交的價格、方向（`FilledRecordBS`：買 1／賣 -1）、數量都查得到（見下方說明） |
 | `==`（相等比較） | `=` | XS 賦值與相等比較都用 `=` |
 | `MINVAL` (Input 屬性) | XS 不支援 | 改用條件判斷做下限檢查 |
-| `NewDay` / `IsFirstBar` | `IsFirstCall("Date")` 或 `Date <> Date[1]` | `NewDay` 在 XS 行為不一致；`IsFirstBar` 不在官方函數清單（當日首根 K 是 `IsSessionFirstBar`） |
-| `Close of "2330"` | `GetSymbolField("2330", "收盤價")` | XS 沒有 `of` 語法 |
+| `NewDay` / `IsFirstBar` | `IsFirstCall("Date")` 或 `Date <> Date[1]` | 兩者都不在官方函數清單（當日首根 K 的官方函數是 `IsSessionFirstBar`） |
+| `Close of "2330"` | `GetSymbolField("2330", "收盤價")` | `of` 在 XS 是「忽略字」（SKIPWORD），編譯時直接略過、沒有任何作用，不能拿來指定商品 |
+
+### XS 的 Buy／Sell／Short／Cover：同名不同義
+
+官方 TRANSACTIONFUNC 收錄這四個函數，但它們是**以目前 `Position` 為基準的加減碼**，不是 MultiCharts 的「進場／出場訊號」：
+
+| 函數 | 官方執行邏輯 | 和 MultiCharts 的差異 |
+|---|---|---|
+| `Buy(N)` | `Position < 0` 時 `SetPosition(N)`，否則 `SetPosition(Position + N)` | MC 的 `Buy` 預設不重複加碼；XS 每次執行都加 N |
+| `Sell(N)` | `Position > 0` 時 `SetPosition(MaxList(Position - N, 0))`，不會變空單 | MC 的 `Sell` 是多單出場；XS 是多單減碼 |
+| `Short(N)` | `Position > 0` 時 `SetPosition(-N)`，否則 `SetPosition(Position - N)` | 對應 MC 的 `SellShort`，但同樣每次執行都加碼 |
+| `Cover(N)` | `Position < 0` 時 `SetPosition(MinList(Position + N, 0))`，不會變多單 | 對應 MC 的 `BuyToCover` |
+
+- 第一參數必須是正整數；`N = 0` 是特殊用法：`Sell(0)` 把多單全平、`Cover(0)` 把空單全補，反方向時沒有作用。
+- 第二參數是委託價，不給就用策略的預設買進／賣出價格；也能加 `label:="標記"`，和 `SetPosition` 相同。
+
+```xs
+// ❌ 直譯 MultiCharts：條件連續成立的每一根 K（逐筆洗價下是每一個 tick）都會再加 1 張
+if Close crosses over Average(Close, _Length) then Buy(1);
+if Close > Average(Close, _Length) then Buy(1);
+
+// ✅ 本 skill 寫法：給絕對目標部位，重複執行也只會維持 1 張
+if Position = 0 and Filled = 0 and Close > Average(Close, _Length) then
+    SetPosition(1, label:="站上均線進場");
+```
+
+確實要分批加碼時，`Buy(1)` 可以用，但要自己加「已加碼幾次」的 `intrabarpersist` 計數或 `Position` 上限守門。
+
+### 出場價、進場以來 K 棒數：用成交紀錄函數
+
+```xs
+var: intrabarpersist _LastFillPrice(0), intrabarpersist _LastFillSide(0), _BarsHeld(0);
+
+if FilledRecordCount > 0 then begin
+    _LastFillPrice = FilledRecordPrice(FilledRecordCount);   // 最近一筆成交價（多單出場後即出場價）
+    _LastFillSide = FilledRecordBS(FilledRecordCount);       // 1 = 買進成交、-1 = 賣出成交
+end;
+
+if Filled <> 0 then
+    _BarsHeld = GetBarOffset(FilledEntryDate, FilledEntryTime);   // 分鐘線要帶時間
+```
+
+- `FilledRecordCount` 是**實際成交筆數**：買 5 張分 2／2／1 張三次成交，就是 3 筆；索引從 1 到 `FilledRecordCount`。
+- `FilledRecordPrice` 的正負與買賣方向無關（台股一律為正）、`FilledRecordQty` 一律是正整數，方向只看 `FilledRecordBS`。
+- `FilledEntryDate`／`FilledEntryTime` 是**目前未平倉部位**依先進先出算出的第一筆建立時點，平倉後不再代表上一趟交易。
 
 ## 2. 變數宣告陷阱
 

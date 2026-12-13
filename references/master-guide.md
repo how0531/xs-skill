@@ -116,12 +116,12 @@
 
 | 禁用語法 (其他平台)      | XS 正確語法 (替代方案)          | 說明                                |
 | :----------------------- | :------------------------------ | :---------------------------------- |
-| `BarsSinceEntry`         | `GetBarOffset(FilledEntryDate)` | XS 無此內建變數，需透過日期計算     |
+| `BarsSinceEntry`         | `GetBarOffset(FilledEntryDate, FilledEntryTime)` | XS 無此名稱；分鐘線必須帶時間 |
 | `MarketPosition`         | `Position`                      | XS 用 `Position` 代表預期部位       |
 | `StrategyPosition`       | `Position`                      | 同上                                |
 | `EntryPrice` (函數)      | `FilledAvgPrice`                | XS 用 `FilledAvgPrice` 代表成交均價 |
-| `ExitPrice` (函數)       | `Close` (或自行紀錄)            | XS 無出場價函數                     |
-| `Buy` / `Sell`           | `SetPosition`                   | XS 統一使用 `SetPosition` 調整部位  |
+| `ExitPrice` (函數)       | `FilledRecordPrice(FilledRecordCount)` | XS 無此名稱；用成交紀錄函數取最近一筆成交價 |
+| MultiCharts `Buy` / `Sell` / `SellShort` / `BuyToCover` | `SetPosition(目標部位)` | XS 有同名 `Buy`/`Sell`/`Short`/`Cover`，但是以 `Position` 為基準的相對加減碼，直譯會重複加碼（見 anti-patterns #1） |
 | `ExitShort` / `ExitLong` | `SetPosition(0)`                | 平倉一律設為 0                      |
 
 ### B. 腳本類別專屬規範
@@ -145,7 +145,7 @@
 
 #### **交易腳本 (Trading)**
 
-- **函數限制：** 僅限使用 `Position`, `Filled`, `SetPosition`。**嚴禁使用 `MarketPosition` (XQ 無此函數)**。
+- **部位函數：** 進出場一律用 `SetPosition(目標部位)`，搭配 `Position`、`Filled` 判斷狀態。官方另有相對加減碼的 `Buy`/`Sell`/`Short`/`Cover`，只在明確要「分批加減碼」時使用並自行設上限；成交細節用 `FilledAvgPrice`、`FilledEntryDate`/`FilledEntryTime`、`FilledRecord*`；刪單用 `CancelAllOrders`。**嚴禁使用 `MarketPosition` (XQ 無此函數)**。
 - **核心定義：**
   - `Filled`：帳戶內目前執行商品的「實際部位」(Actual Position)。
   - `Position`：自動交易系統內目前執行商品的「預期部位」(Strategy Position)。
@@ -266,7 +266,7 @@
 ### PlotK 繪圖規範
 
 - **語法：** `PlotK(序列編號, 開, 高, 低, 收, "名稱")`。一定要包含序列編號。
-- **限制：** XQ 目前不支援在 PlotK 指定顏色。
+- **顏色：** 程式碼內不能指定 PlotK 顏色；2025-06-30 起柱體與外框顏色可在「繪圖設定」分別修改（見 indicator.md）。
 
 ### 特殊函數範例
 

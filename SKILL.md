@@ -89,7 +89,7 @@ XS 共五類腳本，**規範完全不同**。同一個需求換到不同類別�
 | **除以零** | 涉及除法先判斷分母 `<> 0` |
 | **跨頻率** | 要回溯用 `GetField("欄位", "W")[N]`，不要對暫存變數用 `[N]` |
 | **跨商品** | `GetSymbolField("2330", "收盤價")` |
-| **禁用語法** | 沒有 `MarketPosition` / `MINVAL` / `BarsSinceEntry` / `Buy`/`Sell`（一律 `SetPosition`） |
+| **禁用語法** | 沒有 `MarketPosition` / `MINVAL` / `BarsSinceEntry` / `EntryPrice`；`Buy`/`Sell`/`Short`/`Cover` 官方有，但是相對加減碼、和 MultiCharts 同名不同義，進出場一律寫 `SetPosition(目標部位)`（見 anti-patterns #1） |
 | **註解** | 全程繁體中文，邏輯區塊用 `// N. [標題]` 分隔 |
 
 **機器檢查**：環境能執行 Python 時，把程式碼存成 `.xs` 檔後跑本 skill 的檢查器（路徑相對於 skill 目錄）：
@@ -107,14 +107,15 @@ ERROR（`==`、`!=`、`NewDay`、`MarketPosition`、begin/end 不成對、if 缺
 | 禁用 (其他平台) | XS 正確寫法 |
 |---|---|
 | `MarketPosition` | `Position` |
-| `Buy` / `Sell` / `Short` / `Cover` | `SetPosition(口數)` 統一管 |
-| `BarsSinceEntry` | `GetBarOffset(FilledEntryDate)` |
+| MultiCharts 的 `Buy` / `Sell` / `SellShort` / `BuyToCover` | `SetPosition(目標部位)` 統一管（XS 同名的 `Buy`/`Sell`/`Short`/`Cover` 是相對加減碼，直譯會重複加碼） |
+| `BarsSinceEntry` | `GetBarOffset(FilledEntryDate, FilledEntryTime)` |
 | `EntryPrice()` | `FilledAvgPrice` |
+| `ExitPrice()` | `FilledRecordPrice(FilledRecordCount)` |
 | `==` (相等比較) | `=` |
 | `MINVAL` (Input 屬性) | XS 不支援 |
 | `NewDay` | `IsFirstCall("Date")` 或 `Date <> Date[1]` |
 
-轉換他平台策略時，**產出的 XS 程式碼區塊（含註解）不得殘留原平台語法字樣**（`strategy.entry`、`Buy`、`==` 等）— 下游使用者會整塊複製，殘留字樣會被一起帶進編輯器。新舊語法對照說明請放在程式碼區塊外的文字或表格。
+轉換他平台策略時，**產出的 XS 程式碼區塊（含註解）不得殘留原平台語法字樣**（`strategy.entry`、`==`、MultiCharts 的 `SellShort` 等；MultiCharts 的 `Buy`/`Sell` 也不可原樣保留，XS 雖有同名函數但語意不同）— 下游使用者會整塊複製，殘留字樣會被一起帶進編輯器。新舊語法對照說明請放在程式碼區塊外的文字或表格。
 
 ### 四大資料存取函數
 

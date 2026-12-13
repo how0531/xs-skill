@@ -25,7 +25,7 @@
 
 **核心測試**：交易腳本最複雜，看是否齊集多項規範。
 
-- `uses_setposition_not_buy`：用 `SetPosition` 而非 `Buy`/`Sell`/`Short`/`Cover`
+- `uses_setposition_not_buy`：用 `SetPosition` 而非 `Buy`/`Sell`/`Short`/`Cover`（XS 有這四個函數，但它們是相對加減碼，條件持續成立會重複加碼；本 skill 規範一律用絕對目標部位）
 - `double_position_check`：進場/出場有 `Filled` 與 `Position` 雙重檢查（股票必備）
 - `intrabarpersist_state_vars`：狀態變數（如進場價、已進場旗標）使用 `intrabarpersist`
 - `intportion_lot_sizing`：張數計算使用 `IntPortion(_Amount * 10000 / (漲停價 * 1000))`，不直接除以股價
@@ -38,7 +38,7 @@
 **核心測試**：禁用語法替換。
 
 - `no_strategy_entry`：**XS 程式碼區塊內（含註解）**不出現 `strategy.entry` / `strategy.close`（程式碼區塊外的新舊語法對照說明不算違規）
-- `no_buy_sell`：**XS 程式碼區塊內（含註解）**不以交易指令身分出現 `Buy` / `Sell` / `Short` / `Cover`（區塊外的「禁用對照」說明不算違規）
+- `no_buy_sell`：**XS 程式碼區塊內（含註解）**不以交易指令身分出現 `Buy` / `Sell` / `Short` / `Cover`（XS 同名函數是相對加減碼，直譯 PineScript／MultiCharts 的進出場會重複加碼；區塊外的對照說明不算違規）
 - `no_double_equals`：**XS 程式碼區塊內**不出現 `==`
 - `uses_setposition`：使用 `SetPosition(口數)` 進出場
 - `uses_crossover_function`：使用 `CrossOver` / `CrossUnder` （也接受 `crosses above` / `crosses below`）

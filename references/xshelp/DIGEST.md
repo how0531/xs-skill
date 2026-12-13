@@ -17,7 +17,7 @@
 ### CONTROLFLOW 流程控制（關鍵字｜精讀 45 項，值得記 9 項）
 
 - **If / Then / Else**：條件成立時若只需一行指令可省略 Begin/End；超過一行則「必須使用Begin/End的語法來包圍所需要執行的指令」。Else 之後可直接接 If 形成多層 else-if（如 `else if value1 < 10 then ...`），語意是由上而下依序縮小判斷範圍（例：`value1<0`→`else value1<10`等同 `0<=value1 and value1<10`）。
-- **Switch / Case / Default**：Case 支援區間寫法 `Case 6 to 20:`，一次比對一段數值範圍，不必逐一列舉每個值；未命中任何 Case 時才會執行 Default。
+- **Switch / Case / Default**：Case 支援區間寫法 `Case 6 to 20:`，一次比對一段數值範圍，不必逐一列舉每個值；未命中任何 Case 時才會執行 Default。官方文件只示範單值與區間，但官方 Preset 也用逗號列舉多值（`case 1,2,5:`、`case "M","AM":`），字串值同樣可以當 Case。
 - **Once**：判斷式成立後執行內含指令，且「一旦出現…之後，就不再執行」——與 If 每次執行都重新判斷不同，Once 只會觸發一次，「未來不管執行任意bar，系統都會自動跳過Once的判斷式以及程式碼」，官方建議用在判斷式內指令複雜費時、想省效能的情境。
 - **For To / DownTo**：迴圈執行次數固定為「(結束值 - 初始值 + 1)次」；DownTo 為遞減版本（初始值大、結束值小，如 `for i=4 downto 0`）。若需中途跳出須另外搭配 Break，For 本身不支援條件式提前結束。
 - **Repeat / Until（後測式迴圈）**：先執行一輪 Repeat 後的指令，再判斷 Until 後方判斷式為 True 才離開。**與 While 方向相反** — While 先判斷再執行（一開始就不成立可一次都不跑），Repeat/Until **至少執行一次**。

@@ -486,8 +486,9 @@ end;
 
 // 重點：計算持有天數 (日曆日 vs K棒數)
 // 1. 日曆日 (Calendar Days)：使用 DateDiff(Date, FilledEntryDate)
-// 2. K棒數 (Bars)：使用 GetBarOffset(FilledEntryDate)
-// 注意：XS 無內建 BarsSinceEntry 變數，需透過 GetBarOffset 計算。
+// 2. K棒數 (Bars)：使用 GetBarOffset(FilledEntryDate, FilledEntryTime)
+// 注意：XS 無內建 BarsSinceEntry 變數，需透過 GetBarOffset 計算；
+//       分鐘線必須帶 FilledEntryTime，只傳日期會定位到進場當天，算出的 K 棒數偏多
 
 input: _MaxHoldDays(10, "最多持有天數(日)");
 
@@ -499,7 +500,7 @@ if Filled > 0 and Position > 0 and Filled = Position then begin
     end;
 
     // 檢查持有 K 棒數 - 適用當沖或短波段
-    if GetBarOffset(FilledEntryDate) >= 20 then begin
+    if GetBarOffset(FilledEntryDate, FilledEntryTime) >= 20 then begin
         SetPosition(0, label:="持有超時_K棒");
     end;
 end;
@@ -599,7 +600,7 @@ end;
 
 ### 交易腳本專屬注意事項
 
-- **部位函數**：使用 `position`、`filled`、`setposition`
+- **部位函數**：進出場用 `setposition`，狀態用 `position`、`filled`；官方的 `Buy`／`Sell`／`Short`／`Cover` 是相對加減碼，只在明確要分批加減碼時用（見 §16）
 - **嚴禁使用**：`marketposition`（XQ 無此函數）
 - **雙重檢查**：所有部位判斷都必須同時檢查 `filled` 與 `position`
 - **狀態保存**：使用 `intrabarpersist` 宣告狀態變數
@@ -1181,3 +1182,71 @@ end;
 - key `"_ALL"` 是自訂字串，不是商品代碼；SDT 的 key 本來就可以是任何字串
 - `_L` 只能在自動交易**實盤**執行，回測會回錯誤；要先回測，請把名額鎖拿掉、改在回測報告看最大同時持倉
 - 官方範例 2 原文的變數名大小寫與底線不一致（宣告 `_AVAILABLE_FUNDS`、`_TRADE_NUM`，內文寫 `_availableFunds`、`_tradeNum`），照抄會編譯失敗；§14 已改成一致寫法
+
+## 16. 部位指令全覽：SetPosition 與 Buy／Sell／Short／Cover
+
+官方 TRANSACTIONFUNC 有五個改部位的指令。`SetPosition` 給**絕對目標部位**，其餘四個是以目前 `Position` 為基準的**相對加減碼**（官方執行邏輯如下）：
+
+| 指令 | 等同於 | 用途 |
+|---|---|---|
+| `SetPosition(N)` | 目標部位設為 N（正多、負空、0 平倉；非整數一律捨去小數） | 進出場、反手、平倉，**本 skill 預設** |
+| `Buy(N)` | `Position < 0` 時 `SetPosition(N)`；否則 `SetPosition(Position + N)` | 多單加碼（空單時先全平再建多） |
+| `Sell(N)` | `Position > 0` 時 `SetPosition(MaxList(Position - N, 0))` | 多單減碼，最低到 0，不會變空單 |
+| `Short(N)` | `Position > 0` 時 `SetPosition(-N)`；否則 `SetPosition(Position - N)` | 空單加碼（多單時先全平再建空） |
+| `Cover(N)` | `Position < 0` 時 `SetPosition(MinList(Position + N, 0))` | 空單減碼，最高到 0，不會變多單 |
+
+- 四個相對指令的第一參數必須是**正整數**；`N = 0` 是特殊用法：`Sell(0)` 平掉全部多單、`Cover(0)` 回補全部空單、`Buy(0)` 回補全部空單、`Short(0)` 平掉全部多單，方向不符時沒有作用。
+- 第二參數是委託價（例：`Buy(1, Close)`、`Buy(1, MARKET)`），不給就用策略的預設買進／賣出價格；也能加 `label:="標記"`。
+- **為什麼預設用 `SetPosition`**：逐筆洗價下腳本每個 tick 都會執行，`Buy(1)` 只要條件持續成立就會一直加碼；`SetPosition(1)` 重複執行仍是 1 張。官方 Preset 的 64 支自動交易腳本全數用 `SetPosition`，沒有一支用相對指令。
+- **把 MultiCharts 策略轉成 XS 時**：MC 的 `Buy`、`SellShort` 是「進場訊號」且預設不重複加碼，`Sell`、`BuyToCover` 是「出場」，與 XS 同名函數語意不同，一律改寫成 `SetPosition`，不要逐字保留。
+
+確實要分批加碼時，相對指令要配上限守門：
+
+```xs
+input: _MaxLots(3, "最多加碼到幾張"), _Length(20, "均線期數");
+var: intrabarpersist _LastAddDate(0);
+
+// 每天最多加碼一次，且總部位不超過上限
+if Position = Filled and Position < _MaxLots and Date <> _LastAddDate
+    and Close > Average(Close, _Length) then begin
+    Buy(1, label:="分批加碼");
+    _LastAddDate = Date;
+end;
+
+// 跌破均線一次減 1 張；Sell 不會把部位變成空單
+if Position > 0 and Position = Filled and Close < Average(Close, _Length) then
+    Sell(1, label:="分批減碼");
+```
+
+### 成交紀錄函數：出場價、持有時間、自算損益
+
+| 函數 | 回傳 |
+|---|---|
+| `FilledAvgPrice` | 目前未平倉部位的先進先出成本；`Filled = 0` 時回傳 0；不含交易成本 |
+| `FilledEntryDate` / `FilledEntryTime` / `FilledEntryTimeMS` | 目前未平倉部位（先進先出）第一筆的建立日期／時間 |
+| `FilledRecordCount` | 執行至今的**實際成交筆數**（買 5 張分 2／2／1 張成交算 3 筆） |
+| `FilledRecordDate(i)` / `FilledRecordTime(i)` / `FilledRecordTimeMS(i)` | 第 i 筆成交的日期／時間，i 從 1 到 `FilledRecordCount` |
+| `FilledRecordPrice(i)` / `FilledRecordQty(i)` | 第 i 筆成交價、成交量（數量一律為正） |
+| `FilledRecordBS(i)` | 第 i 筆方向：買進 1、賣出 -1 |
+| `FilledRecordIsRealtime(i)` | 1 = 即時區間成交、0 = 策略部位計算區間（回測一律 0） |
+
+```xs
+var: _i(0), _BuyCost(0), _SellAmt(0), _LastExitPrice(0);
+
+// 最近一筆成交若是賣出，就是多單的出場價
+if FilledRecordCount > 0 and FilledRecordBS(FilledRecordCount) = -1 then
+    _LastExitPrice = FilledRecordPrice(FilledRecordCount);
+
+// 逐筆加總買進成本與賣出金額（未含手續費與稅）
+_BuyCost = 0;
+_SellAmt = 0;
+for _i = 1 to FilledRecordCount begin
+    if FilledRecordBS(_i) = 1 then begin
+        _BuyCost = _BuyCost + FilledRecordPrice(_i) * FilledRecordQty(_i);
+    end else begin
+        _SellAmt = _SellAmt + FilledRecordPrice(_i) * FilledRecordQty(_i);
+    end;
+end;
+```
+
+官方範例：Preset `自動交易/0-基本語法/06-FilledRecord函數.xs`（本地彙整見 `references/preset/自動交易.md`）。
