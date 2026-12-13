@@ -92,7 +92,7 @@ xq-xscript/
 ## 相關資源
 
 - **XS 官方語法手冊**：<https://xshelp.xq.com.tw/XSHelp/>
-- **XScript Preset 官方範例集**：<https://github.com/how0531/XScript_Preset>（200+ 個 .xs 範例）
+- **XScript Preset 官方範例集**：<https://github.com/sysjust-xq/XScript_Preset>（1419 支 .xs 系統腳本，五類齊全）
 - **量化積木 XS_Blocks**：<https://github.com/sysjust-xq/XS_Blocks/>
 - **XQ 全球贏家**：<https://www.xq.com.tw/>
 

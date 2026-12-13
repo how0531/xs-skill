@@ -355,7 +355,7 @@ end;
 
 ### XScript Preset 警示範例
 
-**資源位置：** [XScript_Preset (GitHub)](https://github.com/how0531/XScript_Preset) 的 `警示/` 目錄（**非本地檔案**，需開啟連結瀏覽）
+**資源位置：** [XScript_Preset (GitHub)](https://github.com/sysjust-xq/XScript_Preset) 的 `警示/` 目錄（**非本地檔案**，需開啟連結瀏覽）
 
 #### 🚨 !語法範例
 
@@ -384,7 +384,7 @@ end;
 
 ### 外部範例庫（GitHub，非本地）
 
-- **官方範例集：** <https://github.com/how0531/XScript_Preset> 的 `警示/` 目錄
+- **官方範例集：** <https://github.com/sysjust-xq/XScript_Preset> 的 `警示/` 目錄
 - **17 個專題類別**
 - **Tick 數據處理範例**
 

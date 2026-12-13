@@ -430,7 +430,7 @@ end;
 
 ### XScript Preset 指標範例
 
-**資源位置：** [XScript_Preset (GitHub)](https://github.com/how0531/XScript_Preset) 的 `指標/` 目錄（**非本地檔案**，需開啟連結瀏覽）
+**資源位置：** [XScript_Preset (GitHub)](https://github.com/sysjust-xq/XScript_Preset) 的 `指標/` 目錄（**非本地檔案**，需開啟連結瀏覽）
 
 #### 📊 技術指標（83 個範例）
 
@@ -467,12 +467,23 @@ end;
 - **主圖指標**（疊加在 K 線圖上）
 - **籌碼指標**（結合籌碼數據）
 - **量能指標**（成交量分析）
+- **財報指標**：*.20.01 新增 `基本面指標/合約負債與月營收.xs`、`合約負債與季營收.xs`，示範季頻財報欄位與月頻營收疊圖：
+
+```xs
+variable: _CL(0), _MR(0);
+_CL = GetField("合約負債", "Q", Default := 0);   // 季頻；無資料時回 0
+_MR = GetField("月營收", "M");
+Plot1(_CL, "合約負債(百萬)");
+Plot2(_MR, "月營收(億)");
+```
+
+  注意單位不同（合約負債為百萬、月營收為億），且季報採公告日對齊，約有 45 到 60 天發布延遲。
 
 ### 如何使用官方範例
 
 1. **瀏覽範例**
 
-   官方範例集請至 GitHub 取得：<https://github.com/how0531/XScript_Preset>
+   官方範例集請至 GitHub 取得：<https://github.com/sysjust-xq/XScript_Preset>
    範例索引（含路徑與關鍵字）：`references/examples-index.md`
 
 2. **學習順序建議**
@@ -490,11 +501,11 @@ end;
 - **官方範例索引**: `references/examples-index.md` (指標腳本段落)
 - **XS 語法手冊**: <https://xshelp.xq.com.tw/XSHelp/>（Plot、技術指標計算、進階語法完整說明）
 - **常見錯誤**: `references/anti-patterns.md`
-- [XScript Preset Repository](https://github.com/how0531/XScript_Preset)
+- [XScript Preset Repository](https://github.com/sysjust-xq/XScript_Preset)
 
 ### 外部範例庫（GitHub，非本地）
 
-- **官方範例集：** <https://github.com/how0531/XScript_Preset> 的 `指標/` 目錄
+- **官方範例集：** <https://github.com/sysjust-xq/XScript_Preset> 的 `指標/` 目錄
 - **83 個技術指標範例**
 - **跨頻率指標範例**
 

@@ -207,7 +207,7 @@ grep -rn "^## 外資買賣超" references/xshelp/
 **外部資源（必要時引導使用者開啟）：**
 
 - XS 官方語法手冊：<https://xshelp.xq.com.tw/XSHelp/>
-- 官方系統腳本原始碼：<https://github.com/sysjust-xq/XScript_Preset>（1449 支 .xs，五類齊全；查系統函數實作細節時可引用）
+- 官方系統腳本原始碼：<https://github.com/sysjust-xq/XScript_Preset>（1419 支 .xs，五類齊全；已同步至 *.20.03 版，2026-09-17；查系統函數實作細節時可引用）
 - 量化積木：<https://github.com/sysjust-xq/XS_Blocks/>（使用者指定「量化積木」時才用）
 
 ## 程式碼風格

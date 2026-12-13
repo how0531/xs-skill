@@ -608,7 +608,7 @@ end;
 
 ### XScript Preset 交易範例
 
-**資源位置：** [XScript_Preset (GitHub)](https://github.com/how0531/XScript_Preset) 的 `自動交易/` 目錄（**非本地檔案**，需開啟連結瀏覽）
+**資源位置：** [XScript_Preset (GitHub)](https://github.com/sysjust-xq/XScript_Preset) 的 `自動交易/` 目錄（**非本地檔案**，需開啟連結瀏覽）
 
 #### 🎯 0-基本語法（12 個核心範例）
 
@@ -704,11 +704,11 @@ end;
 - **官方範例索引**: `references/examples-index.md` (自動交易腳本段落)
 - **XS 語法手冊**: <https://xshelp.xq.com.tw/XSHelp/>（SetPosition、Buy、Sell、GetQuote 等完整說明）
 - **常見錯誤**: `references/anti-patterns.md`
-- [XScript Preset Repository](https://github.com/how0531/XScript_Preset)
+- [XScript Preset Repository](https://github.com/sysjust-xq/XScript_Preset)
 
 ### 外部範例庫（GitHub，非本地）
 
-- **官方範例集：** <https://github.com/how0531/XScript_Preset> 的 `自動交易/` 目錄
+- **官方範例集：** <https://github.com/sysjust-xq/XScript_Preset> 的 `自動交易/` 目錄
 - **12 個基本語法範例**
 - **完整的技術分析策略範例**
 

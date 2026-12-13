@@ -12,11 +12,11 @@
 
 > **提示**：分類為自動標籤，僅作快速導航；場景內容常常同時涉及多主題（例如「籌碼+技術突破」），找不到時請直接 grep 關鍵字。
 
-## 外部範例庫（200+ .xs 檔案）
+## 外部範例庫（1419 支 .xs 檔案）
 
 進階使用者可至官方 XScript Preset 庫挖更完整的範例集：
 
-- [how0531/XScript_Preset](https://github.com/how0531/XScript_Preset) — 200+ 個 `.xs` 範例檔
+- [sysjust-xq/XScript_Preset](https://github.com/sysjust-xq/XScript_Preset) — 1419 個 `.xs` 系統腳本（Preset *.20.03，2026-09-17）
   - `指標/XQ技術指標/` — KD / MACD / RSI / DMI 等經典指標的官方版
   - `指標/跨頻率指標/` — `分鐘與日KD.xs`、`週KD.xs` 等跨頻率範例
   - `自動交易/0-基本語法/` — `01-SetPosition.xs`、`03-Filled.xs`、`05-FilledAvgPrice以及停損停利範例.xs`（**初學必讀**）
