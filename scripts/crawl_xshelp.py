@@ -287,6 +287,24 @@ def write_category_md(cat):
     return path
 
 
+def update_index_row(new_rows, n_cats):
+    """--only 模式：把既有 INDEX.md 中同檔名的列換成新列，重算總計並同步 .meta.json。"""
+    index_path = os.path.join(OUT_DIR, "INDEX.md")
+    with io.open(index_path, encoding="utf-8") as f:
+        lines = f.read().split("\n")
+    for row in new_rows:
+        fname = row.split("|")[2].strip()
+        lines = [row if l.startswith("|") and l.split("|")[2].strip() == fname else l for l in lines]
+    counts = [int(l.split("|")[3]) for l in lines if re.match(r"\|[^|]+\|\s*\w+\.md\s*\|\s*\d+\s*\|", l)]
+    total = sum(counts)
+    lines = [re.sub(r"^總計 \d+ 項", f"總計 {total} 項", l) for l in lines]
+    with io.open(index_path, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(lines))
+    with io.open(os.path.join(OUT_DIR, ".meta.json"), "w", encoding="utf-8") as f:
+        json.dump({"total": total, "categories": len(counts)}, f, ensure_ascii=False)
+    print(f"完成：{n_cats} 分類（--only 模式，已更新 INDEX.md 該列，全站總計 {total} 項）", flush=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", help="只爬指定分類 code")
@@ -336,9 +354,10 @@ def main():
         total += len(cat["items"])
     idx.append("")
     idx.append(f"總計 {total} 項。查特定函數/欄位：先 grep 本目錄 `^## 名稱`，再 Read 該檔對應段落。")
-    # --only 只重生單一分類 .md，不可覆寫 INDEX/.meta（否則會把全站索引砍成只剩該分類）
+    # --only 只重生單一分類 .md，不可整檔覆寫 INDEX/.meta（否則會把全站索引砍成只剩該分類）；
+    # 只替換 INDEX 中該分類那一列，再依各列項目數重算總計
     if args.only:
-        print(f"完成：{len(cats)} 分類 / {total} 項（--only 模式，未動 INDEX.md/.meta.json）", flush=True)
+        update_index_row(idx[6:-2], len(cats))
         return
     with io.open(os.path.join(OUT_DIR, "INDEX.md"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(idx))

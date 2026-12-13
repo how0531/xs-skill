@@ -51,6 +51,9 @@ xq-xscript/
 │   ├── build-examples-index.py             ← 由來源重建 examples-index.md（產出檔勿手改）
 │   ├── crawl_xshelp.py                      ← 爬官方 XSHelp 全站 → references/xshelp/（產出檔勿手改）
 │   ├── build-preset-examples.py             ← 官方 XScript_Preset → references/preset/（產出檔勿手改）
+│   ├── build-xshelp-aliases.py              ← XSHelp rest API → references/xshelp/ALIASES.md（產出檔勿手改）
+│   ├── xs_check.py                          ← XS 靜態檢查：==、禁用名稱、begin/end、函數名與欄位字串是否存在
+│   ├── check-consistency.py                 ← 檢查各文件的條數/項目數/eval 數是否一致
 │   └── write-eval-metadata.py               ← 產出各 eval 的 metadata（路徑可帶參數/環境變數）
 ├── evals/                                   ← 行為測試
 │   ├── evals.json                           ← 10 個 eval（prompt + expected_output）
@@ -61,9 +64,10 @@ xq-xscript/
     ├── anti-patterns.md                     ← **錯誤對照**：32 條常見錯誤 wrong → right（含營收年增率/負債總額正名、變數命名片段衝突、部位 log 方向 vs 狀態、SDT 共享資料表）
     ├── error-codes.md                       ← **錯誤代碼**：指標/交易/雷達/選股四套官方對照表
     ├── examples-index.md                    ← **場景索引**：622 個實戰場景（場景 620–1241，主題分類含原始 URL）
-    ├── xshelp/                              ← **官方文件鏡像**：51 分類 / 1663 項（爬蟲生成勿手改，含選單外分類 SDT/ATTRFIELD/RESTMISC）
+    ├── xshelp/                              ← **官方文件鏡像**：51 分類 / 1664 項（爬蟲生成勿手改，含選單外分類 SDT/ATTRFIELD/RESTMISC）
     │   ├── INDEX.md                         ← 全站索引（分類 → 檔案 → 項目數）
-    │   ├── DIGEST.md                        ← 全量精讀摘要：490 條限制/陷阱/特殊語意
+    │   ├── DIGEST.md                        ← 全量精讀摘要：491 條限制/陷阱/特殊語意
+    │   ├── ALIASES.md                       ← 欄位別名表：英文名／q_ 縮寫 → 官方中文名（生成勿手改）
     │   └── <分類>.md × 51                    ← 每分類一檔，每項含語法/說明/範例
     ├── preset/                              ← **官方系統腳本原始碼**：1419 支 .xs 依類型彙整（函數/指標/自動交易/警示/選股，生成勿手改）
     ├── script-types/
@@ -71,7 +75,7 @@ xq-xscript/
     │   ├── trading.md                       ← 交易腳本規範（當沖、波段、選擇權範例）
     │   ├── alert.md                         ← 警示腳本規範（Tick / ReadTicks）
     │   ├── stock-picker.md                  ← 選股腳本規範（rank 排行語法）
-    │   └── function.md                      ← 函數腳本規範（NumericRef 機制）
+    │   └── function.md                      ← 函數腳本規範（NumericRef 機制、數值/布林/字串回傳型別）
     └── source/                              ← 來源原始文件，供 grep 查單一場景
         ├── XScript_官方語法與核心說明文件.md   ← 1538 行完整官方語法 + 三大欄位字典
         └── XScript_實戰範例寶典_下.md          ← 622 個場景的完整 XS 程式碼（21K+ 行）

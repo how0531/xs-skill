@@ -92,6 +92,14 @@ XS 共五類腳本，**規範完全不同**。同一個需求換到不同類別�
 | **禁用語法** | 沒有 `MarketPosition` / `MINVAL` / `BarsSinceEntry` / `Buy`/`Sell`（一律 `SetPosition`） |
 | **註解** | 全程繁體中文，邏輯區塊用 `// N. [標題]` 分隔 |
 
+**機器檢查**：環境能執行 Python 時，把程式碼存成 `.xs` 檔後跑本 skill 的檢查器（路徑相對於 skill 目錄）：
+
+```bash
+python3 scripts/xs_check.py 策略.xs
+```
+
+ERROR（`==`、`!=`、`NewDay`、`MarketPosition`、begin/end 不成對、if 缺 then 等）必須修完再交付；WARN（函數或欄位字串在官方鏡像與別名表都查不到）逐條確認，使用者自訂函數屬正常。檢查器不會編譯、不懂語意，**通過不代表能編譯**，上表人工檢查照做。
+
 ## 通用規範速查（最常踩雷）
 
 ### ⚠️ 禁用語法（其他平台帶過來的）
@@ -178,21 +186,24 @@ if filled > 0 and position > 0 and filled = position and (出場條件) then Set
 | `references/examples-index.md` | **622 個實戰場景索引**（場景 620–1241，按主題分類含原始 URL） |
 | `references/anti-patterns.md` | 32 條常見錯誤對照與重構案例（含頻率切換、欄位正名、變數命名片段衝突、部位 log 方向 vs 狀態、SDT 共享資料表） |
 | `references/error-codes.md` | **官方錯誤代碼對照表**（指標/交易/雷達/選股四套獨立碼；含 look-ahead 守門碼、RaiseRunTimeError、最大引用不足等） |
-| `references/xshelp/INDEX.md` | **官方 XSHelp 全站鏡像索引**（51 分類 / 1663 項函數與欄位，來源 xshelp.xq.com.tw，含選單外分類 SDT/ATTRFIELD/RESTMISC） |
+| `references/xshelp/INDEX.md` | **官方 XSHelp 全站鏡像索引**（51 分類 / 1664 項函數與欄位，來源 xshelp.xq.com.tw，含選單外分類 SDT/ATTRFIELD/RESTMISC） |
 | `references/preset/<類型>.md` | **官方系統腳本原始碼**（Preset 1419 支，函數/指標/自動交易/警示/選股各一檔）：想看官方怎麼寫某個指標、策略或函數時，`grep -n "^## .*關鍵字" references/preset/` 定位後讀該段，**禁止整檔 Read**；官方風格不代表本 skill 命名規範 |
-| `references/xshelp/DIGEST.md` | **全量精讀摘要**：逐項讀完萃取的 490 條限制/陷阱/特殊語意，寫碼前先掃相關分類段 |
+| `references/xshelp/ALIASES.md` | **欄位別名表**（自動生成）：英文名／`q_` 縮寫 → 官方中文欄位名，例 `Close` → 收盤價、`q_Last` → 成交；改寫他人程式碼時辨識別名用 |
+| `references/xshelp/DIGEST.md` | **全量精讀摘要**：逐項讀完萃取的 491 條限制/陷阱/特殊語意，寫碼前先掃相關分類段 |
 
 ### 官方文件鏡像（references/xshelp/ — 函數與欄位的最終權威）
 
 官方說明網站全站爬取版，每分類一檔、每個函數/欄位一節 `## 名稱`，含語法/說明/範例。**函數簽名或欄位名稱有疑義時，以此目錄為準**。
 
-查法：先看 `DIGEST.md` 對應分類段（490 條精讀萃取的限制/陷阱，快掃）；要完整語法與範例再 grep 原文定位（不要整檔 Read）：
+查法：先看 `DIGEST.md` 對應分類段（491 條精讀萃取的限制/陷阱，快掃）；要完整語法與範例再 grep 原文定位（不要整檔 Read）：
 
 ```
 # 查函數（例：SetPosition）
 grep -rn "^## SetPosition" references/xshelp/
 # 查欄位正名（例：確認「外資買賣超」存在且拼法一致）
 grep -rn "^## 外資買賣超" references/xshelp/
+# 英文名或 q_ 縮寫查不到標題時，查別名表（例：GetField("Close")、q_Last）
+grep -n "^| Close |" references/xshelp/ALIASES.md
 ```
 
 分類速查：關鍵字（SKIPWORD/CONSTANT/CONTROLFLOW/DECLARATION）、內建函數 9 檔（GENERALFUNC/TIMEFUNC/DATEFUNC/STRINGFUNC/NUMBERFUNC/FIELDFUNC/ARRAYFUNC/TRANSACTIONFUNC/SDT）、系統函數 14 檔（PRICEGETFUNC…QUANTFACTOR）、報價欄位 Q*、資料欄位 T*、選股欄位 F*。完整清單見 `references/xshelp/INDEX.md`。SDT 家族不在官網選單（來源為站內搜尋 API），跨腳本共享狀態需求先查 `SDT.md`。
@@ -226,7 +237,7 @@ grep -rn "^## 外資買賣超" references/xshelp/
 2. **頻率與商品也要問清楚**：類別確認後，再確認執行頻率（Tick / 分鐘 / 日線等）、目標商品（台股 / 期貨 / 選擇權 / 美股）— 因為這兩項會影響欄位可用性與寫法。
 3. **不可行就直說**：不要為了取悅使用者強寫不可行的腳本（例如分鐘級選股）。
 4. **先給可執行最小版**：把核心邏輯寫對，再逐步加上停損停利、濾網、防呆。
-5. **欄位字串要校驗**：寫完後先 `grep -rn "^## 欄位名" references/xshelp/`（官方鏡像，最終權威）確認欄位名稱位元級正確；輔以 `references/cheatsheet.md` §2 的頻率切換/正名對照。
+5. **欄位字串要校驗**：寫完後先 `grep -rn "^## 欄位名" references/xshelp/`（官方鏡像，最終權威）確認欄位名稱位元級正確；英文名或 `q_` 縮寫（如 `"Close"`、`q_Last`）查不到標題時，再查 `references/xshelp/ALIASES.md` 別名表；輔以 `references/cheatsheet.md` §2 的頻率切換/正名對照。
 6. **修改既有腳本走「最小變更」**：使用者貼上現有腳本要求修改／增補時，只改需求涉及的行，其餘原封保留，**不要整支重寫**（除非使用者明說要重寫）。先做影響評估（會動到哪些變數、要不要新增 input、作用域是否安全），再在每個修改處用註解標出新舊對照：
 
    ```xs

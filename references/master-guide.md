@@ -271,6 +271,16 @@
 ### 特殊函數範例
 
 - **布林帶寬度：** `Value1 = BollingerBandWidth(Close, 20, 2, 2); // (上-下)/中`
+- **線性迴歸 `LinearReg`：** 一律寫完整 7 個參數（官方語法即 7 參數，Preset 全數如此）。斜率、弧度、X 軸截距、預測值都從第 4～7 個參數帶出，函數本身只回傳成功旗標 1：
+
+  ```xs
+  input: _Length(20, "迴歸期數");
+  var: _LrStatus(0), _LrSlope(0), _LrAngle(0), _LrIntercept(0), _LrForecast(0);
+  _LrStatus = LinearReg(Close, _Length, 0, _LrSlope, _LrAngle, _LrIntercept, _LrForecast);
+  if _LrStatus = 1 and _LrSlope > 0 then ret = 1;
+  ```
+
+  > **社群實測、非官方**（來源：xs_helper 專案的實編回饋，未見於 XSHelp）：部分 XQ 版本若把輸出變數獨立命名為 `slope` 或 `angle`，會被解析成保留字，連鎖出現「不支援 slope 語法」「Angle 需要 2 個參數」與 `LinearReg` 參數數量錯誤。本 skill 的 `_` 前綴命名（`_LrSlope`）本來就避開這個問題；改寫他人程式碼時若看到 `slope`／`angle` 變數，一併改名。
 
 ---
 

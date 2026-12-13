@@ -20,8 +20,9 @@ XScript（XS）程式碼。它**沒有可執行的產品程式碼**，本體是�
 | `references/error-codes.md` | 官方錯誤代碼四套對照表（指標/交易/雷達/選股） | 手動維護（來源：XQ lesson 教學站） |
 | `references/script-types/*.md` | 五類腳本（指標/交易/警示/選股/函數）專屬規範 | 手動維護 |
 | `references/examples-index.md` | 622 場景索引 | **自動生成，禁止手改**（見下方） |
-| `references/xshelp/*.md`（除 DIGEST） | 官方 XSHelp 全站鏡像（51 分類 / 1663 項；含選單外分類 SDT/ATTRFIELD/RESTMISC，來自站內搜尋 rest API 全面掃描） | **爬蟲生成，禁止手改**：改內容請重跑 `scripts/crawl_xshelp.py` |
-| `references/xshelp/DIGEST.md` | 全量精讀摘要（490 條限制/陷阱） | 由精讀代理批次生成；小幅修正可手改，大改建議重跑精讀流程 |
+| `references/xshelp/*.md`（除 DIGEST、ALIASES） | 官方 XSHelp 全站鏡像（51 分類 / 1664 項；含選單外分類 SDT/ATTRFIELD/RESTMISC，來自站內搜尋 rest API 全面掃描） | **爬蟲生成，禁止手改**：改內容請重跑 `scripts/crawl_xshelp.py` |
+| `references/xshelp/ALIASES.md` | 欄位別名表（英文名／`q_` 縮寫 → 官方中文名，1138 組） | **自動生成，禁止手改**：重跑 `scripts/build-xshelp-aliases.py` |
+| `references/xshelp/DIGEST.md` | 全量精讀摘要（491 條限制/陷阱） | 由精讀代理批次生成；小幅修正可手改，大改建議重跑精讀流程 |
 | `references/preset/*.md` | 官方 XScript_Preset 1419 支 .xs 依類型彙整（5 檔） | **自動生成，禁止手改**：重跑 `scripts/build-preset-examples.py` |
 | `references/source/*.md` | 原始來源，供 grep 查單一場景 | 唯讀為主 |
 | `evals/` | 行為測試（evals.json + assertions.md） | 手動維護 |
@@ -49,7 +50,14 @@ git diff references/examples-index.md   # 確認改動如預期
 - `references/cheatsheet.md`（也可參考段）
 - `scripts/build-examples-index.py`（產生 `examples-index.md` footer 的那行字串）
 
-改完條數後重跑生成器，並用 `grep -rn "[0-9]\+ 條" .` 抽查是否還有漏網的舊數字。
+改完條數後重跑生成器，再跑一致性檢查（anti-patterns 條數、DIGEST 條數、xshelp 鏡像規模、
+Preset 支數、eval 數與名稱，一次比對所有同步點；有不一致回傳 1）：
+
+```bash
+python3 scripts/check-consistency.py
+```
+
+DIGEST 條數、鏡像項目數、eval 數也有同樣的多處同步問題，改動後都跑一次。
 
 ## 已知的內容陷阱
 
@@ -80,6 +88,9 @@ git diff references/examples-index.md   # 確認改動如預期
 - 每句 `;` 結尾、`if-else` 用 `begin/end`
 - 欄位字串含單位後綴、頻率切換正名正確（月頻「月營收年增率」vs 季年頻「營收成長率」）
 - 欄位/函數名有疑義時以 `references/xshelp/`（官方鏡像）為準：`grep -rn "^## 名稱" references/xshelp/`
+- 跑 `python3 scripts/xs_check.py <檔案.md 或 .xs>`：會抽出 Markdown 裡所有 ```xs 區塊，檢查 `==`、
+  禁用名稱、begin/end、if/then，以及函數名與欄位字串是否存在於鏡像／別名表／Preset 函數。
+  文件中刻意示範的 ❌ 寫法會被報出，屬預期；其餘 WARN 要逐條確認
 
 常用的可重跑腳本：
 
@@ -87,4 +98,8 @@ git diff references/examples-index.md   # 確認改動如預期
 python3 scripts/build-examples-index.py            # 重建場景索引
 python3 scripts/write-eval-metadata.py [WORKSPACE]  # 產出 eval metadata（路徑可帶參數或用 XS_EVAL_WORKSPACE）
 python3 scripts/build-preset-examples.py <Preset路徑> # 重建 references/preset/（需先 clone 官方 Preset）
+python3 scripts/crawl_xshelp.py [--only 分類CODE]   # 重爬 XSHelp 鏡像（--only 只重生單一分類並更新 INDEX 該列）
+python3 scripts/build-xshelp-aliases.py [--dump JSON] # 重建 ALIASES.md（線上抓 rest?a= 或讀已存的回應）
+python3 scripts/xs_check.py <檔案>                  # XS 靜態檢查（.xs 或含 ```xs 區塊的 .md）
+python3 scripts/check-consistency.py                # 計數同步點一致性檢查
 ```

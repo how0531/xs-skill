@@ -67,6 +67,28 @@ MyAverage = Average(_Price, _Length);  // 舊寫法：指定給函數名稱
 - 官方 Preset 的走向是 `retval`：`*.20.01` 版把 `Extremes` 的 `extremes = 1` 改為 `retval = 1`，新增的 51 支量化因子函數也一律用 `retVal`。
 - 需要**同時**帶回多個值時，主回傳值只放成功旗標（如 1／-1），實際數值走下方的 `NumericRef` 參數（`Extremes`、`LinearReg` 皆是此模式）。
 
+### 主回傳值的型別：數值／布林／字串三種函數
+
+函數的主回傳值型別在 XQ 編輯器**建立函數時選定**，不寫在程式碼的 `input` 裡。官方 Preset 匯出的 `.xs` 檔第一行用 `{@type:...}` 標記腳本類型，函數有三種：
+
+| 標頭 | 回傳型別 | `retval` 該放什麼 | Preset 實例 |
+|---|---|---|---|
+| `{@type:function}` | 數值 | 數字（含 1／-1 成功旗標） | `Average`、`Extremes`、`LinearReg`（258 支） |
+| `{@type:function_bool}` | 布林 | `true` / `false` 或比較式 | `TrueAny`、`IsXOrder`、`EnterMarketCloseTime`（16 支） |
+| `{@type:function_string}` | 字串 | 字串（如 `FormatDate(...)` 的結果） | `FormatMQY`（1 支） |
+
+```xs
+{@type:function_bool}
+// 判斷收盤價是否站上均線：主回傳值是布林
+input: _Length(NumericSimple, "均線期數");
+
+retval = Close > Average(Close, _Length);
+```
+
+- 呼叫端用對應型別接：布林函數放在 `if` 條件或指定給 `condition1`（官方警示「高檔雙死亡交叉」：`condition1 = TrueAny(value3 crosses under 0, 3);`），字串函數指定給字串變數。
+- 其他腳本類型的標頭：`{@type:indicator}` 指標、`{@type:sensor}` 警示（策略雷達）、`{@type:filter}` 選股、`{@type:autotrade}` 自動交易。
+- **產出可匯入的 `.xs` 檔時**，第一行照官方 Preset 加上對應的 `{@type:...}`；只貼進編輯器的程式碼片段不需要（`{ }` 在 XS 是註解語法，編輯器內寫了也無害）。標頭是否為匯入的必要條件，官方 XSHelp 沒有說明，屬觀察自 Preset 檔案格式。
+
 ### 3️⃣ NumericRef 回傳機制
 
 當函數需要回傳多個數值時，使用 `NumericRef`
