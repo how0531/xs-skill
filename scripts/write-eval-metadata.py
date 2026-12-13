@@ -25,7 +25,7 @@ ASSERTIONS = {
         '提到外資買賣超是盤後資料、有 look-ahead bias 風險',
     ],
     'selector-revenue': [
-        '使用 GetField("營收年增率", "M") 而非 GetField("營收成長率", "M")',
+        '使用 GetField("月營收年增率", "M") 而非 GetField("營收成長率", "M")',
         '使用本益比欄位篩選（如 GetField("本益比") 或同義）',
         '使用 ret = 1 觸發選股',
         '使用 OutputField 或 outputField1 等輸出顯示欄位',
@@ -79,8 +79,16 @@ ASSERTIONS = {
         '宣告 intrabarpersist 變數（如 _LastPos）追蹤上次值',
         '不用 position[1] / filled[1] 偵測剛變動',
         '印完 log 後立刻 _LastPos = position 同步',
-        '狀態變數在每日歸零區重置',
+        '狀態變數在每日歸零區重置（用 IsFirstCall("Date") 或 intrabarpersist 日期鎖，不用 Date <> Date[1] 歸零 intrabarpersist 變數）',
         '方向判定用 position 對 _LastPos 前後差，不用 filled[1]',
+    ],
+    'sdt-strategy-slot-backtest': [
+        '用 SDT_*_L 系列在共用 key 維護全策略持有檔數',
+        '搶名額用 SDT_SetValueIf_L，且放在獨立的 if，不與其他條件用 and 串接',
+        '占名額旗標宣告 intrabarpersist',
+        '部位出清後歸還名額',
+        '明確說明 _L 在自動交易回測不支援並給替代做法',
+        '用 SetPosition 並檢查 Position / Filled',
     ],
 }
 
@@ -94,6 +102,7 @@ PROMPTS = {
     'lookahead-bias': '幫我寫一個策略雷達：外資今天買超超過 5000 張的股票就推播通知我',
     'field-rename': '幫我寫選股：負債比（總負債除以總資產）小於 40% 的台股',
     'intrabarpersist-detect-change': '自動交易腳本裡，我想在部位剛變動的時候印一筆 log，而且只印一次',
+    'sdt-strategy-slot-backtest': '幫我寫自動交易策略：同一個策略掛 20 檔股票，10 日均線黃金交叉進場、死亡交叉出場，但全策略最多只能同時持有 3 檔。我想先回測看看績效',
 }
 
 for i, name in enumerate(ASSERTIONS):

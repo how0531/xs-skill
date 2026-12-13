@@ -637,3 +637,51 @@ var: intrabarpersist _RecO(0);
 - 「交易腳本狀態變數必須 intrabarpersist」不只指旗標 — **凡是「某次洗價賦值、之後洗價還要用」的數值（Once 初始化、記錄的開盤價/成本價）都算**
 - 下單前 `print` 出實際委託價驗證，是抓這類問題最快的手段
 - 記住平台語意：SetPosition 委託價超出漲跌停 → 自動夾到漲跌停價，不會報錯拒單
+
+## 32. SDT 共享資料表的三個陷阱：平台不支援 `_L`、用 `[n]` 取前期、先讀後寫被搶
+
+**Why**（官方「SDT 共享資料表全攻略」）：SDT 是一張「只存目前最新狀態」的二維表，`_L` 版本由同策略多檔商品**同時**讀寫。三個錯誤都不會在編譯時被擋下：
+
+1. **平台不支援 `_L`**：指標、選股、**所有回測**在 server 端依序執行商品，策略共享會被關閉，用 `_L` 執行時回傳錯誤。實盤能跑的雷達／自動交易策略，一按回測就壞。
+2. **用 `[n]` 取前期值**：SDT 與 bar 無關，只保留一份資料。`SDT_GetValue_L(...)[1]` 拿不到「上一根 K 時的 SDT 值」（官方範例 1 的 `Print` 雖寫了 `[1]`，請勿模仿）。
+3. **先讀後寫被搶**：系統只保證「每一次 SDT 函數呼叫」本身安全。讀出值、判斷、再寫回之間，別檔商品可能已經改掉同一格。
+
+```xs
+// ❌ 錯誤 1：在指標或任何回測裡用 _L
+SDT_SetValue_L(Symbol, "K", _k);            // 回測／指標執行時回錯誤
+
+// ✅ 正確：只在自己商品內用 → 無後綴；需要回測的跨商品邏輯 → 改用 Group 遍歷 GetSymbolField
+SDT_SetValue(Symbol, "K", _k);
+```
+
+```xs
+// ❌ 錯誤 2：對 SDT 讀值用 [1]
+value1 = SDT_GetValue_L(Symbol, "占用資金")[1];
+
+// ✅ 正確：要前一次的值，就自己另開欄位保存
+SDT_SetValue_L(Symbol, "前次占用資金", SDT_GetValue_L(Symbol, "占用資金"));
+SDT_SetValue_L(Symbol, "占用資金", _newFund);
+```
+
+```xs
+// ❌ 錯誤 3：讀、判斷、寫分三步，兩檔商品可能同時讀到 2、同時寫成 3 → 實際持有 4 檔
+_cur = SDT_GetValue_L("_ALL", "持有檔數");
+if _cur < _MaxHold then begin
+    SDT_SetValue_L("_ALL", "持有檔數", _cur + 1);
+    SetPosition(_Qty, Market);
+end;
+
+// ✅ 正確：SetValueIf 只在「目前值仍等於 _cur」時才寫入並回 True，被搶就回 False、這次不進場
+_cur = SDT_GetValue_L("_ALL", "持有檔數");
+if _cur < _MaxHold then begin
+    if SDT_SetValueIf_L("_ALL", "持有檔數", _cur + 1, _cur) then begin
+        SetPosition(_Qty, Market);
+    end;
+end;
+```
+
+**How to apply：**
+
+- 寫 SDT 前先確認執行平台與是否要回測（平台支援表見 `references/xshelp/DIGEST.md` SDT 段）
+- 比對寫入要放在獨立的 `if` 裡，不要和其他條件用 `and` 串在同一行：本 skill 沒有 XS 布林短路求值的官方依據，串在一起時即使前面條件為假，`SetValueIf` 仍可能被執行而改掉計數
+- 完整範例：trading.md §15（全策略持有名額鎖）

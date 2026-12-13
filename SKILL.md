@@ -1,6 +1,6 @@
 ---
 name: xq-xscript
-description: 撰寫、修改、除錯 XQ 平台的 XScript（XS）程式碼，涵蓋指標、交易（自動交易/當沖/波段）、警示（策略雷達）、選股（選股中心）、函數五種腳本類別。**只要使用者提到 XS、XScript、XQ、量化、自動交易、交易策略、技術指標、選股、警示、策略雷達、SetPosition、GetField、GetQuote、GetSymbolField、plot、PlotK、rank 排行、retmsg、NumericRef、intrabarpersist、回測、進出場邏輯、停損停利、台指期、選擇權希臘字母（Delta/Gamma/Theta/Vega）、月營收選股、Filled vs Position、量化積木 / XS_Blocks，或要把 PineScript / MultiCharts(PowerLanguage) 策略轉為 XQ 可執行程式碼，務必使用此 skill。**即使使用者沒明說「XS」，只要情境是永豐/凱基/兆豐/群益等使用 XQ 全球贏家平台寫程式單，也要觸發。
+description: 撰寫、修改、除錯 XQ 平台的 XScript（XS）程式碼，涵蓋指標、交易（自動交易/當沖/波段）、警示（策略雷達）、選股（選股中心）、函數五種腳本類別。**只要使用者提到 XS、XScript、XQ、量化、自動交易、交易策略、技術指標、選股、警示、策略雷達、SetPosition、GetField、GetQuote、GetSymbolField、plot、PlotK、rank 排行、retmsg、NumericRef、intrabarpersist、回測、進出場邏輯、停損停利、台指期、選擇權希臘字母（Delta/Gamma/Theta/Vega）、月營收選股、Filled vs Position、量化積木 / XS_Blocks、SDT 共享資料表 / 跨商品共享 / 策略資金控管，或要把 PineScript / MultiCharts(PowerLanguage) 策略轉為 XQ 可執行程式碼，務必使用此 skill。**即使使用者沒明說「XS」，只要情境是永豐/凱基/兆豐/群益等使用 XQ 全球贏家平台寫程式單，也要觸發。
 ---
 
 # XQ XScript 撰寫助手
@@ -59,6 +59,7 @@ XS 共五類腳本，**規範完全不同**。同一個需求換到不同類別�
 - [ ] **跨商品**：必須用 `GetSymbolField("代碼", "欄位")`，不可用 `Close of "2330"`
 - [ ] **商品支援**：籌碼/融資融券/事件欄位 **僅支援台股**；Greeks 僅期權；漲停家數僅大盤。用錯會 **靜默回傳 0**，是隱蔽錯誤的最大來源
 - [ ] **逐筆洗價**：交易腳本狀態變數必須 `intrabarpersist`
+- [ ] **SDT 共享資料表**：跨商品共享（`_L`）只有策略雷達、自動交易**實盤**能用；指標、選股、**所有回測**用 `_L` 會回錯誤（見 master-guide §10）
 - [ ] **張數轉換**：台股 1 張=1000 股，必須 `IntPortion(_Amount*10000 / (漲停價*1000))`，禁止「金額/股價」
 
 詳細查 `references/master-guide.md` §4 和 §6。
@@ -175,17 +176,17 @@ if filled > 0 and position > 0 and filled = position and (出場條件) then Set
 | `references/script-types/function.md` | 寫自訂函數時必讀（含 NumericRef 機制） |
 | `references/cheatsheet.md` | **純查表**：函數分類、欄位命名規則（含頻率切換/正名對照）、頻率商品相容、常用片段、語言基礎特性（大小寫） |
 | `references/examples-index.md` | **622 個實戰場景索引**（場景 620–1241，按主題分類含原始 URL） |
-| `references/anti-patterns.md` | 31 條常見錯誤對照與重構案例（含頻率切換、欄位正名、變數命名片段衝突、部位 log 方向 vs 狀態） |
+| `references/anti-patterns.md` | 32 條常見錯誤對照與重構案例（含頻率切換、欄位正名、變數命名片段衝突、部位 log 方向 vs 狀態、SDT 共享資料表） |
 | `references/error-codes.md` | **官方錯誤代碼對照表**（指標/交易/雷達/選股四套獨立碼；含 look-ahead 守門碼、RaiseRunTimeError、最大引用不足等） |
 | `references/xshelp/INDEX.md` | **官方 XSHelp 全站鏡像索引**（51 分類 / 1663 項函數與欄位，來源 xshelp.xq.com.tw，含選單外分類 SDT/ATTRFIELD/RESTMISC） |
 | `references/preset/<類型>.md` | **官方系統腳本原始碼**（Preset 1419 支，函數/指標/自動交易/警示/選股各一檔）：想看官方怎麼寫某個指標、策略或函數時，`grep -n "^## .*關鍵字" references/preset/` 定位後讀該段，**禁止整檔 Read**；官方風格不代表本 skill 命名規範 |
-| `references/xshelp/DIGEST.md` | **全量精讀摘要**：逐項讀完萃取的 485 條限制/陷阱/特殊語意，寫碼前先掃相關分類段 |
+| `references/xshelp/DIGEST.md` | **全量精讀摘要**：逐項讀完萃取的 490 條限制/陷阱/特殊語意，寫碼前先掃相關分類段 |
 
 ### 官方文件鏡像（references/xshelp/ — 函數與欄位的最終權威）
 
 官方說明網站全站爬取版，每分類一檔、每個函數/欄位一節 `## 名稱`，含語法/說明/範例。**函數簽名或欄位名稱有疑義時，以此目錄為準**。
 
-查法：先看 `DIGEST.md` 對應分類段（485 條精讀萃取的限制/陷阱，快掃）；要完整語法與範例再 grep 原文定位（不要整檔 Read）：
+查法：先看 `DIGEST.md` 對應分類段（490 條精讀萃取的限制/陷阱，快掃）；要完整語法與範例再 grep 原文定位（不要整檔 Read）：
 
 ```
 # 查函數（例：SetPosition）

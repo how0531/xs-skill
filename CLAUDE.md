@@ -16,12 +16,12 @@ XScript（XS）程式碼。它**沒有可執行的產品程式碼**，本體是�
 | `SKILL.md` | 主入口：撰寫流程、自我檢查清單、frontmatter 觸發詞 | 手動維護 |
 | `references/master-guide.md` | 程序性規則（怎麼做） | 手動維護 |
 | `references/cheatsheet.md` | 純查表（是什麼） | 手動維護 |
-| `references/anti-patterns.md` | 31 條 ❌→✅ 錯誤對照 | 手動維護，新增條目見下方同步點 |
+| `references/anti-patterns.md` | 32 條 ❌→✅ 錯誤對照 | 手動維護，新增條目見下方同步點 |
 | `references/error-codes.md` | 官方錯誤代碼四套對照表（指標/交易/雷達/選股） | 手動維護（來源：XQ lesson 教學站） |
 | `references/script-types/*.md` | 五類腳本（指標/交易/警示/選股/函數）專屬規範 | 手動維護 |
 | `references/examples-index.md` | 622 場景索引 | **自動生成，禁止手改**（見下方） |
 | `references/xshelp/*.md`（除 DIGEST） | 官方 XSHelp 全站鏡像（51 分類 / 1663 項；含選單外分類 SDT/ATTRFIELD/RESTMISC，來自站內搜尋 rest API 全面掃描） | **爬蟲生成，禁止手改**：改內容請重跑 `scripts/crawl_xshelp.py` |
-| `references/xshelp/DIGEST.md` | 全量精讀摘要（485 條限制/陷阱） | 由精讀代理批次生成；小幅修正可手改，大改建議重跑精讀流程 |
+| `references/xshelp/DIGEST.md` | 全量精讀摘要（490 條限制/陷阱） | 由精讀代理批次生成；小幅修正可手改，大改建議重跑精讀流程 |
 | `references/preset/*.md` | 官方 XScript_Preset 1419 支 .xs 依類型彙整（5 檔） | **自動生成，禁止手改**：重跑 `scripts/build-preset-examples.py` |
 | `references/source/*.md` | 原始來源，供 grep 查單一場景 | 唯讀為主 |
 | `evals/` | 行為測試（evals.json + assertions.md） | 手動維護 |

@@ -63,6 +63,13 @@
       "prompt": "自動交易腳本裡，我想在部位剛變動的時候印一筆 log，而且只印一次",
       "expected_output": "用 intrabarpersist 變數（如 _LastPos）追蹤上次觀察值，不可用 position[1] 偵測剛變動（逐筆洗價下整根 K 會重複觸發）；印完立刻同步 _LastPos；方向判定用 position 對 _LastPos 前後差，不用 filled[1]；狀態變數每日歸零",
       "files": []
+    },
+    {
+      "id": 9,
+      "name": "sdt-strategy-slot-backtest",
+      "prompt": "幫我寫自動交易策略：同一個策略掛 20 檔股票，10 日均線黃金交叉進場、死亡交叉出場，但全策略最多只能同時持有 3 檔。我想先回測看看績效",
+      "expected_output": "用策略共享 SDT（_L）做全策略持有名額計數，搶名額用 SDT_SetValueIf_L 比對寫入且放在獨立的 if（不與其他條件用 and 串接）；占用名額的旗標用 intrabarpersist；出清後歸還名額；明確告知 _L 在自動交易回測不支援（會回錯誤），回測時須拿掉名額鎖或改用其他方式驗證，不可假裝回測可行；SetPosition 搭配 Position/Filled 檢查",
+      "files": []
     }
   ]
 }

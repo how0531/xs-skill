@@ -541,6 +541,6 @@ value1 = average(Close, 20);     // 與 Average 等價
 ## 也可參考
 
 - `master-guide.md` — 程序性規則：撰寫流程、可行性預審、look-ahead bias、註解風格、資源宣告
-- `anti-patterns.md` — 31 條 wrong → right 對照與重構案例
+- `anti-patterns.md` — 32 條 wrong → right 對照與重構案例
 - `examples-index.md` — 622 個實戰場景索引
 - `script-types/{indicator, trading, alert, stock-picker, function}.md` — 各類腳本專屬規範
