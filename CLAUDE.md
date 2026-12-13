@@ -58,6 +58,10 @@ git diff references/examples-index.md   # 確認改動如預期
 - `XScript_Preset` 系統腳本原始碼在 **GitHub**（官方 <https://github.com/sysjust-xq/XScript_Preset>），
   **不在本 repo**。文件中引用範例時一律指向 GitHub，不要寫 `references/xscript_preset/...`
   這種不存在的本地路徑。
+- **Preset 同步基準**：本 skill 最後一次對照 Preset 是 commit `d15a415`（*.20.03，2026-09-17，
+  共 1419 支 .xs）。下次同步時 `git log d15a415..HEAD --name-status` 看差異，重點看「修改」檔的
+  diff（官方修正常反映語法慣例變化，例如 `retval`、var 初始值改常數），新增檔則對照
+  `references/xshelp/` 是否已涵蓋。
 
 ## 驗證
 

@@ -55,6 +55,18 @@ Result = Average(Price, Length);
 | `TrueFalseArray[X]`    | 邏輯陣列       |
 | `TrueFalseArrayRef[X]` | 可回傳邏輯陣列 |
 
+### 主回傳值：`retval`（或函數名稱）
+
+函數的「主回傳值」有兩種寫法，效果相同：
+
+```xs
+retval = Average(_Price, _Length);     // ✅ 建議：與函數檔名脫鉤，改名不會壞
+MyAverage = Average(_Price, _Length);  // 舊寫法：指定給函數名稱
+```
+
+- 官方 Preset 的走向是 `retval`：`*.20.01` 版把 `Extremes` 的 `extremes = 1` 改為 `retval = 1`，新增的 51 支量化因子函數也一律用 `retVal`。
+- 需要**同時**帶回多個值時，主回傳值只放成功旗標（如 1／-1），實際數值走下方的 `NumericRef` 參數（`Extremes`、`LinearReg` 皆是此模式）。
+
 ### 3️⃣ NumericRef 回傳機制
 
 當函數需要回傳多個數值時，使用 `NumericRef`
@@ -316,9 +328,9 @@ input: Length(NumericSimple);
 
 ### XScript Preset 函數範例
 
-**資源位置：** [XScript_Preset (GitHub)](https://github.com/how0531/XScript_Preset) 的 `函數/` 目錄（**非本地檔案**，需開啟連結瀏覽）
+**資源位置：** [XScript_Preset (GitHub)](https://github.com/sysjust-xq/XScript_Preset) 的 `函數/` 目錄（**非本地檔案**，需開啟連結瀏覽）
 
-#### 📦 14 個功能類別
+#### 📦 15 個功能類別
 
 - **Array函數**：陣列操作函數
 - **交易相關**：部位、成交相關函數
@@ -334,6 +346,7 @@ input: Length(NumericSimple);
 - **跨頻率**：跨頻率輔助函數
 - **邏輯判斷**：數學邏輯函數
 - **量能相關**：成交量處理函數
+- **量化因子**（*.20.01 新增 51 支）：價量／基本／大小單／技術指標／籌碼五個子目錄，皆為「算一個因子值、`retVal` 回傳」的單值函數，可直接當選股排序或回測因子；內容與 `references/xshelp/QUANTFACTOR.md` 一一對應
 
 ### 學習路徑建議
 
@@ -363,8 +376,8 @@ input: Length(NumericSimple);
 
 ### 外部範例庫（GitHub，非本地）
 
-- **官方範例集：** <https://github.com/how0531/XScript_Preset> 的 `函數/` 目錄
-- **14 個功能類別**
+- **官方範例集：** <https://github.com/sysjust-xq/XScript_Preset> 的 `函數/` 目錄
+- **15 個功能類別**（含 *.20.01 新增的量化因子）
 - **完整的函數封裝範例**
 
 ### 系統內建函數範例

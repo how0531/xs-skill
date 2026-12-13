@@ -30,6 +30,17 @@ var: _Flag(0);
 ```
 
 ```xs
+// ❌ 避免：初始值放運算式（依賴 input 的計算）
+var: _ShortLen(Ceiling(_Length / 2));
+
+// ✅ 正確：初始值放常數，計算放到主體
+var: _ShortLen(0);
+_ShortLen = Ceiling(_Length / 2);
+```
+
+> 官方 Preset `*.20.01` 版即把 `UpTrend`／`DownTrend` 的 `Var: ShortLength(Ceiling(Length/2));` 改成上面的「宣告 0 再賦值」寫法。
+
+```xs
 // ❌ 錯誤：input 漏掉 _ 前綴
 input: Length(20, "週期");
 

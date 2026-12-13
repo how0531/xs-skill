@@ -282,7 +282,7 @@ value3 = GetField("營收成長率", "Q");
 | 技術指標 | 53 | `MACD`, `RSI`, `KD(Stochastic)`, `CCI`, `ATR`, `BollingerBand`, `SAR`, `ADI`, `ACC`, `VR` |
 | 量化因子 | 51 | 見 `references/xshelp/QUANTFACTOR.md` |
 | 價格取得 | 33 | `Highest`, `Lowest`, `AvgPrice`, `TypicalPrice`, `CloseD`, `HighD`, `LowD`, `OpenD` |
-| 跨頻率 | 29 | `xf_GetValue`, `xf_EMA`, `xf_MACD`, `xf_RSI`, `xfMin_GetValue`, `xfMin_EMA`, `BollingerBandWidth` |
+| 跨頻率 | 29 | `xf_GetValue`, `xf_EMA`, `xf_MACD`, `xf_RSI`, `xfMin_GetValue`, `xfMin_EMA`, `BollingerBandWidth`（`xfMin_` 自 Preset *.20.03 起支援 "20" 分鐘） |
 | 價格關係 | 25 | `HighestBar`, `LowestBar`, `HighDays`, `LowDays`, `NthHighest`, `NthLowest`, `MoM`, `QoQ`, `YoY` |
 | 價格計算 | 13 | `Average`, `EMA`, `XAverage`, `WMA`, `RateOfChange`, `Range`, `TrueRange`, `Summation` |
 | 邏輯判斷 | 13 | `CrossOver`, `CrossUnder`, `AverageIF`, `CountIf`, `SummationIf`, `IFF`, `Filter` |

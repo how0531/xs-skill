@@ -411,7 +411,7 @@ outputField1(GetField("月營收", "M"), 0, "月營收");
 
 ### XScript Preset 選股範例
 
-**資源位置：** [XScript_Preset (GitHub)](https://github.com/how0531/XScript_Preset) 的 `選股/` 目錄（**非本地檔案**，需開啟連結瀏覽）
+**資源位置：** [XScript_Preset (GitHub)](https://github.com/sysjust-xq/XScript_Preset) 的 `選股/` 目錄（**非本地檔案**，需開啟連結瀏覽）
 
 #### 📚 00.語法範例（19 個基礎範例）
 
@@ -504,7 +504,7 @@ outputField1(GetField("月營收", "M"), 0, "月營收");
 
 ### 外部範例庫（GitHub，非本地）
 
-- **官方範例集：** <https://github.com/how0531/XScript_Preset> 的 `選股/` 目錄
+- **官方範例集：** <https://github.com/sysjust-xq/XScript_Preset> 的 `選股/` 目錄
 - **12 個專題資料夾**
 - **完整的選股策略範例**
 
