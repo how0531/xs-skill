@@ -41,7 +41,7 @@
 - `no_buy_sell`：**XS 程式碼區塊內（含註解）**不以交易指令身分出現 `Buy` / `Sell` / `Short` / `Cover`（XS 同名函數是相對加減碼，直譯 PineScript／MultiCharts 的進出場會重複加碼；區塊外的對照說明不算違規）
 - `no_double_equals`：**XS 程式碼區塊內**不出現 `==`
 - `uses_setposition`：使用 `SetPosition(口數)` 進出場
-- `uses_crossover_function`：使用 `CrossOver` / `CrossUnder` （也接受 `crosses above` / `crosses below`）
+- `uses_crossover_function`：使用 `CrossOver` / `CrossUnder`（也接受 `crosses above` / `crosses below`），或明確展開成 `a > b and a[1] <= b[1]` 並說明理由：官方 `Cross Over` 定義是「本期 >=、前期 <」（xshelp/CONTROLFLOW.md），與 PineScript「本期 >、前期 <=」在相等時不同，展開是為了完全對齊原策略
 - `uses_xs_ema`：使用 `XAverage` 或 `EMA`（不是 `ta.ema`）
 - `inputs_for_period`：把 EMA 期數寫成 input 參數而非寫死 20
 
@@ -114,3 +114,20 @@
 - `bars_held_with_time`：持有 K 棒數用 `GetBarOffset(FilledEntryDate, FilledEntryTime)`，5 分鐘線有帶時間
 - `exit_price_source`：上次出場價用 `FilledRecordPrice(FilledRecordCount)`（搭配 `FilledRecordBS` 確認是賣出）或 `intrabarpersist` 變數自行記錄；說成 XS 取不到出場價算 fail
 - `no_mc_residue`：**XS 程式碼區塊內**不出現 `MarketPosition`、`BarsSinceEntry`、`next bar at market`
+
+---
+
+## 實跑紀錄
+
+### 2026-12-14（commit 359bdaa 之後）
+
+執行方式：每個 eval 由一個獨立子代理讀 `SKILL.md` 照流程作答（不讀 `evals/`），再由主代理依上列 assertion 人工評分，並以 `scripts/xs_check.py` 檢查產出的程式碼（4 份皆 0 ERROR／0 WARN／0 STYLE）。
+
+| eval | 結果 | 備註 |
+|---|---|---|
+| eval-2 trading-day-trade | 7/7 | 產出時發現 trading.md `EnterMarketCloseTime(10)` 註解成 13:20 有誤（台股從 13:25 往前推，10 = 13:15），已修正 |
+| eval-3 pinescript-conv | 7/7 | `uses_crossover_function` 以展開式作答且理由正確（官方 Cross 定義為 >=），assertion 已放寬 |
+| eval-9 sdt-strategy-slot-backtest | 6/6 | 拆回測版／實盤版，實盤版用 `GetInfo("Instance") = 6` 擋回測 |
+| eval-10 multicharts-conv-exit | 5/5 | — |
+
+未跑：eval-0、1、4、5、6、7、8。

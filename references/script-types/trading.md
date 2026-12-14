@@ -287,9 +287,11 @@ end;
 
 ```delphi
 // 4. 收盤前強制出場
-if CurrentTime >= 133000 then begin  // 13:30 強制平倉
-    if filled <> 0 and position <> 0 and filled = position then begin
-        SetPosition(0, label:="收盤前強制平倉");
+// 台股 13:25 進入收盤集合競價、13:30 撮合後收盤，13:30 才送單已來不及，時間要抓在 13:25 前
+if CurrentTime >= 132000 then begin  // 13:20 強制平倉
+    // 強平不要求 Filled = Position：有部位或在途委託都要出清，不讓部位留到隔日
+    if Filled <> 0 or Position <> 0 then begin
+        SetPosition(0, MARKET, label:="收盤前強制平倉");
     end;
 end;
 
@@ -500,7 +502,9 @@ if Filled > 0 and Position > 0 and Filled = Position and Close >= _ProfitPrice a
 end;
 
 // 5.5 收盤前強制平倉 (使用 EnterMarketCloseTime)
-input: _ExitPeriod(10, "收盤前N分平倉"); // 13:20
+// N 是從「最後可送單時間」往前推：台股是 13:25（不是 13:30），N=10 → 13:15、N=5 → 13:20
+// 台指期一般為 13:45、結算日 13:30（官方 Preset 函數/交易相關/EnterMarketCloseTime.xs）
+input: _ExitPeriod(5, "收盤前N分平倉"); // 台股 13:20
 if EnterMarketCloseTime(_ExitPeriod) then begin
     if Filled <> 0 then begin
         SetPosition(0, label:="收盤前強制平倉");

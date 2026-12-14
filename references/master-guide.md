@@ -198,7 +198,7 @@
   _StopLoss(2, "停損(%)"),
   _TakeProfit(4, "停利(%)"),
   _ForceCoverPercent(9.5, "漲停前強補(%)"), // 空方專用
-  _TimeExit(133000, "收盤強平時間");
+  _TimeExit(132000, "收盤強平時間"); // 台股 13:25 起收盤集合競價，強平要在此之前
 
   // 1.2 風險確認與模式 (Adv)
   input: _MakeSure(0, "了解風險請選是", InputKind:=Dict(["是", 1], ["否", 0]));

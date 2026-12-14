@@ -292,7 +292,7 @@ value3 = GetField("營收成長率", "Q");
 | 統計分析 | 6 | `StandardDev`, `Correlation`, `Covariance`, `RSquare` |
 | 量能相關 | 4 | `DiffBidAskVolumeLxL`, `DiffUpDownVolume` |
 | Array 函數 | 4 | `ArraySeries`, `ArrayMASeries`, `ArrayLinearRegSlope` |
-| 交易相關 | 2 | `calcvwapdistribution`(VWAP 分佈), `EnterMarketCloseTime` |
+| 交易相關 | 2 | `calcvwapdistribution`(VWAP 分佈), `EnterMarketCloseTime`（N 從最後可送單時間往前推：台股 13:25，`(5)` = 13:20） |
 
 完整函數簽名與用法：優先查 `references/xshelp/`（官方鏡像），輔以 `references/source/XScript_官方語法與核心說明文件.md` §5。
 
