@@ -336,7 +336,7 @@
 - **xf_GetCurrentBar（K棒編號由1起算，判斷首筆K棒的慣用法）**：K棒序列編號「由1開始，第一筆K棒編號為1，第二筆K棒編號為2，依序遞增」；範例展示用 `if value1 = 1 then ...初始化... else ...遞迴累加...` 來判斷目前是否為第一筆K棒，屬非顯而易見慣用法。
 - **xf_GetDTValue（期別異動偵測慣用法）**：範例用 `value1 <> value1[1]` 比對連續兩次呼叫結果是否不同，藉此判斷「目前是否為新的一週」等期別切換時機點，是官方展示的非顯而易見寫法。
 - **xfMin_CrossOver / xfMin_CrossUnder / xfMin_DirectionMovement / xfMin_EMA / xfMin_GetBoolean / xfMin_GetCurrentBar / xfMin_GetDTValue / xfMin_GetValue / xfMin_MACD / xfmin_MTM / xfMin_PercentR / xfMin_RSI / xfMin_Stochastic / xfMin_WeightedClose / xfMin_XAverage（腳本類型與商品雙重限制）**：全系列每一項都明寫同一備註「商品類型僅支援台股與台期權。不支援XS選股、XS選股自訂排行與XS選股回測」，即整組 xfMin_ 函數在選股類腳本（含自訂排行、選股回測）完全不可用，且僅限台股與台期權商品，非此範圍商品不支援。
-- **xfMin_* 頻率參數（比 xf_ 系列多出分鐘頻率選項）**：頻率碼支援 "1","5","10","15","30","60","D", "W", "M", "AD", "AW", "AM"，比 xf_ 系列額外多了六種分鐘頻率可選。**官方 Preset 原始碼註解列的更完整**："1","2","3","5","10","15","20","30","60"，其中 "20"（20 分鐘）是 *.20.03 版（2026-09-17）才加入全部 15 支 `xfMin_` 函數；XSHelp 鏡像尚未反映，用 "20" 前須確認使用者的 XQ 已更新到 *.20.03。
+- **xfMin_* 頻率參數（比 xf_ 系列多出分鐘頻率選項）**：官方 XSHelp 頻率碼支援 "1","5","10","15","20","30","60","D", "W", "M", "AD", "AW", "AM"（"20" 於 2026-12-14 重爬確認已列入）。官方 Preset 原始碼註解另列 "2"、"3"，XSHelp 未列，使用前以 XQ 編輯器實測為準。"20"（20 分鐘）是 *.20.03 版（2026-09-17）才加入全部 15 支 `xfMin_` 函數，用前須確認使用者的 XQ 已更新到 *.20.03。
 
 ### ARRAYSYSFUNC Array函數（系統函數｜精讀 4 項，值得記 1 項）
 
