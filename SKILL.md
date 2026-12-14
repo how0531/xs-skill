@@ -86,8 +86,10 @@ XS 共五類腳本，**規範完全不同**。同一個需求換到不同類別�
 | **跨頻率** | 要回溯直接 `GetField("欄位", "W")[N]`，不要對暫存變數用 `[N]`（同 bar 賦值再用是安全的，見 anti-patterns #3） |
 | **跨商品** | 一律 `GetSymbolField("2330", "收盤價")`，沒有 `Close of "2330"` 寫法 |
 | **逐筆洗價** | 交易腳本狀態變數必須 `intrabarpersist` |
+| **交易指令順序** | 一次洗價只執行第一個交易指令：強平 → 停損 → 停利 → 進場，用 `else if` 串成單一路徑（見 anti-patterns #33） |
 | **張數轉換** | 台股 1 張 = 1000 股：`IntPortion(_Amount * 10000 / (漲停價 * 1000))`，禁止「金額 / 股價」 |
 | **除以零** | 涉及除法先判斷分母 `<> 0` |
+| **陣列** | 索引從 1 開始；動態陣列 `[]` 先 `Array_SetMaxIndex` 設大小（見 anti-patterns #34） |
 
 **機器檢查**：環境能執行 Python 時，把程式碼存成 `.xs` 檔後跑本 skill 的檢查器（路徑相對於 skill 目錄）：
 
@@ -95,7 +97,7 @@ XS 共五類腳本，**規範完全不同**。同一個需求換到不同類別�
 python3 scripts/xs_check.py 策略.xs
 ```
 
-ERROR（`==`、禁用名稱、begin/end 不成對、if 缺 then、重複宣告、PineScript 殘留等）與 STYLE（`_` 前綴、var 初始值）必須修完再交付；WARN（函數或欄位字串查不到、用了相對加減碼的 `Buy`/`Sell`）逐條確認，使用者自訂函數屬正常。檢查器不會編譯、不懂語意，**通過不代表能編譯**，上表人工檢查照做。
+ERROR（`==`、禁用名稱、begin/end 不成對、if 缺 then、重複宣告、PineScript 殘留等）與 STYLE（`_` 前綴、var 初始值）必須修完再交付；WARN（函數或欄位字串查不到、官方函數參數個數不符、陣列用了索引 0、用了相對加減碼的 `Buy`/`Sell`）逐條確認，使用者自訂函數屬正常。檢查器不會編譯、不懂語意，**通過不代表能編譯**，上表人工檢查照做。
 
 ## 通用規範速查（最常踩雷）
 
@@ -180,7 +182,7 @@ if filled > 0 and position > 0 and filled = position and (出場條件) then Set
 | `references/script-types/function.md` | 寫自訂函數時必讀（含 NumericRef 機制） |
 | `references/cheatsheet.md` | **純查表**：函數分類、欄位命名規則（含頻率切換/正名對照）、頻率商品相容、常用片段、語言基礎特性（大小寫） |
 | `references/examples-index.md` | **622 個實戰場景索引**（場景 620–1241，按主題分類含原始 URL）；標 **[原文有誤]** 的場景程式碼殘缺或用了查無的欄位／函數，只參考思路 |
-| `references/anti-patterns.md` | 32 條常見錯誤對照與重構案例（含頻率切換、欄位正名、變數命名片段衝突、部位 log 方向 vs 狀態、SDT 共享資料表） |
+| `references/anti-patterns.md` | 34 條常見錯誤對照與重構案例（含頻率切換、欄位正名、變數命名片段衝突、部位 log 方向 vs 狀態、SDT 共享資料表、交易指令順序、陣列索引） |
 | `references/error-codes.md` | **官方錯誤代碼對照表**（指標/交易/雷達/選股四套獨立碼；含 look-ahead 守門碼、RaiseRunTimeError、最大引用不足等） |
 | `references/xshelp/INDEX.md` | **官方 XSHelp 全站鏡像索引**（51 分類 / 1664 項函數與欄位，來源 xshelp.xq.com.tw，含選單外分類 SDT/ATTRFIELD/RESTMISC） |
 | `references/preset/<類型>.md` | **官方系統腳本原始碼**（Preset 1419 支，函數/指標/自動交易/警示/選股各一檔）：想看官方怎麼寫某個指標、策略或函數時，`grep -n "^## .*關鍵字" references/preset/` 定位後讀該段，**禁止整檔 Read**；官方風格不代表本 skill 命名規範 |
@@ -238,4 +240,4 @@ grep -n "^| Close |" references/xshelp/ALIASES.md
    ```
 
    回覆時先列「修改摘要」（改了哪幾處、各自原因），再給完整腳本。原腳本若有本 skill 規範外的寫法（例如沒加 `_` 前綴）但與需求無關，指出即可，不擅自改。
-2. **交付時附上使用指引**：程式碼之後簡短說明（a）在 XQ 的 XScript 編輯器新增**對應類型**的腳本並貼上（類型選錯會編譯失敗或功能不符）；（b）按「編譯」，失敗就把錯誤訊息貼回來（對照 `references/error-codes.md`）；（c）依類型套用：指標加到技術分析圖、選股到選股中心、警示加入策略雷達、交易加入自動交易（並提醒先回測、確認策略屬性的安控設定）。
+2. **交付時附上使用指引**：程式碼之後簡短說明（a）在 XQ 的 XScript 編輯器新增**對應類型**的腳本並貼上（類型選錯會編譯失敗或功能不符）；（b）按「編譯」，失敗就把錯誤訊息貼回來（對照 `references/error-codes.md`）；（c）依類型套用：指標加到技術分析圖、選股到選股中心、警示加入策略雷達、交易加入自動交易（並提醒先回測、確認策略屬性的安控設定）；（d）直說驗證到哪一層：只做過靜態檢查、沒有在 XQ 編譯或執行過。使用者回報「沒報錯但結果不對」時，先查 `references/error-codes.md`「依症狀找檢查點」。

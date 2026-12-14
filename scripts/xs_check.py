@@ -116,6 +116,20 @@ def load_reference():
     return names, fields
 
 
+def load_arity():
+    """從官方 Preset 函數原始碼數 input 參數個數，回傳 {函數名小寫: 參數個數}。
+    XS 函數的 input 沒有預設值，呼叫時必須全部傳入（陣列參數的 [X] 是大小，不算引數）。"""
+    arity = {}
+    if not os.path.exists(PRESET_FUNC):
+        return arity
+    with io.open(PRESET_FUNC, encoding="utf-8") as f:
+        text = f.read()
+    for m in re.finditer(r"^## [^\n]*/([^/\n]+)\.xs[ \t]*\n\s*```xs\n(.*?)\n```", text, re.M | re.S):
+        code, _ = strip_code(m.group(2))
+        arity[m.group(1).lower()] = sum(1 for d in declarations(code) if d[1] in ("input", "inputs"))
+    return arity
+
+
 def strip_code(src):
     """註解換成空白、字串內容換成空白（保留引號與換行），回傳 (清理後程式碼, [(起點, 字串內容)])。"""
     out, strings, i, n = [], [], 0, len(src)
@@ -212,7 +226,7 @@ def declared_names(code):
     return names, spans
 
 
-def check(src, names, fields, style=True):
+def check(src, names, fields, style=True, arity=None):
     code, strings = strip_code(src)
     string_at = {pos: s for pos, s in strings}
     issues = []
@@ -255,6 +269,11 @@ def check(src, names, fields, style=True):
                 add(pos, "STYLE", f"var `{name}` 只能有初始值，不要帶描述文字（見 anti-patterns #2）")
             elif args and not LITERAL.match(args[0]):
                 add(pos, "STYLE", f"var `{name}` 的初始值不是常數，宣告 0 再在主體賦值（見 anti-patterns #2）")
+
+    arrays = {name.lower() for _, kw, name, _ in declarations(code) if kw.startswith("array")}
+    for m in re.finditer(r"\b(%s)\s*\[\s*0\s*[\],]" % IDENT, code):
+        if m.group(1).lower() in arrays:
+            add(m.start(), "WARN", f"陣列 `{m.group(1)}` 用了索引 0：官方說明陣列索引從 1 到宣告大小，0 起算的迴圈會漏掉最後一格（刻意當前置值可忽略，見 anti-patterns #34）")
 
     for pat, msg in FOREIGN:
         for m in re.finditer(pat, code, re.I):
@@ -305,6 +324,12 @@ def check(src, names, fields, style=True):
                     field = string_at[lit_pos].strip()
                     if field and field.lower() not in fields:
                         add(m.start(), "WARN", f"{name} 的欄位 \"{field}\" 在 xshelp 鏡像與 ALIASES.md 都查不到")
+        if arity and low in arity and low not in declared:
+            spans = split_args(code, m.end() - 1)
+            given = 0 if len(spans) == 1 and not code[spans[0][0]:spans[0][1]].strip() else len(spans)
+            if spans and given != arity[low]:  # spans 為空代表括號沒閉合（殘缺程式碼），交給 begin/end 等規則
+                add(m.start(), "WARN", f"`{name}` 官方定義 {arity[low]} 個參數，這裡傳了 {given} 個"
+                                       "（見 references/preset/函數.md 該函數的 input）")
         numbered = re.fullmatch(r"([a-z_]+?)\d+", low)  # Plot1、OutputField1、SetOutputName2 等編號版本
         if low in names or low in declared or low in BANNED or (numbered and numbered.group(1) in names):
             continue
@@ -334,6 +359,7 @@ def main(argv):
         print(__doc__)
         return 2
     names, fields = load_reference()
+    arity = load_arity()
     has_error = False
     for path in argv:
         if path == "-":
@@ -343,7 +369,7 @@ def main(argv):
                 src, label = f.read(), path
         units = xs_blocks(src) if label.endswith(".md") else [(1, src)]
         for start, code in units:
-            for line, level, msg in check(code, names, fields, style):
+            for line, level, msg in check(code, names, fields, style, arity):
                 print(f"{label}:{start + line - 1}: {level}: {msg}")
                 has_error = has_error or level in ("ERROR", "STYLE")
     return 1 if has_error else 0

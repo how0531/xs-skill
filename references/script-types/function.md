@@ -89,6 +89,19 @@ retval = Close > Average(Close, _Length);
 - 其他腳本類型的標頭：`{@type:indicator}` 指標、`{@type:sensor}` 警示（策略雷達）、`{@type:filter}` 選股、`{@type:autotrade}` 自動交易。
 - **產出可匯入的 `.xs` 檔時**，第一行照官方 Preset 加上對應的 `{@type:...}`；只貼進編輯器的程式碼片段不需要（`{ }` 在 XS 是註解語法，編輯器內寫了也無害）。標頭是否為匯入的必要條件，官方 XSHelp 沒有說明，屬觀察自 Preset 檔案格式。
 
+### 計算方式：`SetBarMode`
+
+官方函數腳本開頭多半宣告計算方式（Preset 275 支函數中 156 支 `SetBarMode(1)`、47 支 `SetBarMode(2)`，
+定義見 xshelp/GENERALFUNC.md「SetBarMode」）：
+
+| 宣告 | 型態 | 適用 |
+|---|---|---|
+| `SetBarMode(0);` | 由系統判定（預設） | 不確定時 |
+| `SetBarMode(1);` | simple：每期獨立計算，與前期結果無關 | `Average` 這類視窗運算 |
+| `SetBarMode(2);` | series：今期要引用前期的計算結果 | `MACD`、`RSI`、遞迴平滑的 KD，凡是寫了 `_X[1]` 引用自己前期值的函數 |
+
+自訂函數用到「自己前期值」（如下方 MyKD 的 `_K_Out[1]`）時宣告 `SetBarMode(2);`，與官方 `Stochastic` 一致。
+
 ### 3️⃣ NumericRef 回傳機制
 
 當函數需要回傳多個數值時，使用 `NumericRef`
@@ -182,6 +195,8 @@ plot1(_ma, "20日均線");
 
 ```delphi
 // MyKD.xs
+SetBarMode(2);   // 用到 _K_Out[1]、_D_Out[1]：series 函數
+
 input:
     _HighPrice(NumericSeries, "最高價"),
     _LowPrice(NumericSeries, "最低價"),
@@ -253,7 +268,7 @@ var: _std(0);
 _Middle = Average(_Price, _Length);
 
 // 計算標準差
-_std = StandardDev(_Price, _Length);
+_std = StandardDev(_Price, _Length, 1);   // 第三參數：1 = 母體、2 = 樣本（官方 BollingerBand 用 1）
 
 // 計算上下軌
 _Upper = _Middle + (_StdDevMult * _std);

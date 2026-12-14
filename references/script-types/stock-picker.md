@@ -196,6 +196,22 @@ outputField2(myRank2.value, "增加持股比例");
 
 關鍵：rank 是獨立空間不能用外部 input（見規則 4），但 **可以引用前面其他 rank 的結果**（如 `myRank1.pos`，見規則 5）。「打 -999 擠到最後」是 Rank over Rank 的核心手法。
 
+##### 9. 排除離群值：SetRemoveOutlier
+
+`SetRemoveOutlier("zscore", value:=3)` 或 `SetRemoveOutlier("IQR", value:=1.5)` 讓離群商品在排行前就被剔除，
+也**不計入** `avgvalue` 等統計屬性（官方 xshelp/GENERALFUNC.md「SetRemoveOutlier」）。三個限制：
+
+- 只能寫在 rank 區塊內，**每個 rank 只能一個**
+- 必須在 rank 內的**最上層**，不能放進 `if`、`for`
+- 第二個參數要大於 0（預設 zscore 3、IQR 1.5）
+
+```delphi
+rank myRank begin
+    SetRemoveOutlier("zscore", value:=3);
+    retval = HVolatility(Close, 20);
+end;
+```
+
 ### 3️⃣ OutputField 輸出欄位
 
 官方簽名（xshelp/GENERALFUNC）：`OutputField1(數值, 小數位數, 輸出欄位名稱)` — **第二參數是小數位數**，欄位名稱在第三個位置（5.60 版後支援）；或用 `OutputField1(數值); SetOutputName1("名稱");` 兩段式。

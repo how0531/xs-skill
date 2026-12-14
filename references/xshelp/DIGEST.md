@@ -129,7 +129,7 @@
 
 ### FIELDFUNC 欄位函數（內建函數｜精讀 17 項，值得記 12 項）
 
-- **CheckField / CheckSymbolField**：只回傳 True/False，判斷依據是「傳入的商品代碼、欄位和頻率」是否能取用，不是判斷數值本身合理與否。
+- **CheckField / CheckSymbolField**：只回傳 True/False，判斷的是資料能否取用，不是數值本身合理與否。參數個數不同：`CheckField("欄位", "頻率")` 檢查執行商品（2 個參數）；`CheckSymbolField("商品代碼", "欄位", "頻率")` 才帶商品代碼（3 個參數）。官方 CheckSymbolField 的語法範例誤寫成 `CheckField("2330", ...)`，照抄會傳錯參數。
 - **GetField**：
   - 第四參數 Default（設定預設值）**無法解決所有欄位錯誤**：官方明寫「取未來值 (ex. GetField("Close", "1", Default:=0)[-1]) 以及不支援的欄位/頻率 (ex. GetField("本益比", "Y", Default := 0)) 還是會發生錯誤」。
   - 欄位分兩種類型：資料欄位「支援指標腳本、警示腳本以及交易腳本」；選股欄位「支援選股腳本」，兩者不通用。

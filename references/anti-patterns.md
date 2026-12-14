@@ -730,3 +730,54 @@ end;
 - 寫 SDT 前先確認執行平台與是否要回測（平台支援表見 `references/xshelp/DIGEST.md` SDT 段）
 - 比對寫入要放在獨立的 `if` 裡，不要和其他條件用 `and` 串在同一行：本 skill 沒有 XS 布林短路求值的官方依據，串在一起時即使前面條件為假，`SetValueIf` 仍可能被執行而改掉計數
 - 完整範例：trading.md §18（全策略持有名額鎖）
+
+## 33. 一次洗價呼叫多個交易指令：只有第一個會執行
+
+**Why**（官方 xshelp/TRANSACTIONFUNC.md「交易指令的優先順序」）：同一次洗價內呼叫多個 `SetPosition`／`Buy`／`Sell` 等交易指令時，**只執行第一個，其餘忽略**；而 `Position`、`Filled` 是洗價前的快照，呼叫 `SetPosition` 後在同一次洗價內不會改變。程式碼順序因此就是優先順序：停利寫在停損前面，兩者同時成立時停損就不會送出；後面的條件用 `Position` 判斷「剛剛是不是已經下過單」也判斷不出來。
+
+```xs
+// ❌ 錯誤：停利在前、停損與強平在後，同時成立時只送出停利；
+//         以為呼叫 SetPosition(0) 後 Position 會變 0，下一行就不會再進場
+if Filled > 0 and Position > 0 and Close >= _TakePrice then SetPosition(0, label:="停利");
+if Filled > 0 and Position > 0 and Close <= _StopPrice then SetPosition(0, label:="停損");
+if Position = 0 and _EntrySignal then SetPosition(_Lots, label:="進場");
+if CurrentTime >= _ExitTime and Filled <> 0 then SetPosition(0, label:="收盤強平");
+
+// ✅ 正確：強平、停損放最前面，用 else if 串成單一路徑，一次洗價最多一個指令
+if CurrentTime >= _ExitTime then begin
+    if Filled <> 0 or Position <> 0 then SetPosition(0, MARKET, label:="收盤強平");
+end else if Filled > 0 and Position > 0 and Close <= _StopPrice then begin
+    SetPosition(0, MARKET, label:="停損");
+end else if Filled > 0 and Position > 0 and Close >= _TakePrice then begin
+    SetPosition(0, label:="停利");
+end else if Filled = 0 and Position = 0 and _EntrySignal then begin
+    SetPosition(_Lots, label:="進場");
+end;
+```
+
+**How to apply：** 交易腳本的執行區一律「強平 → 停損 → 停利／訊號出場 → 進場」的順序；部分成交時的停損寫法見 trading.md §1「例外」。
+
+## 34. 陣列索引從 0 開始、動態陣列沒設大小
+
+**Why**（官方 xshelp/DECLARATION.md「Array」、ARRAYFUNC.md「Array_SetMaxIndex」）：官方說明 XS 陣列的索引**從 1 開始**到宣告的大小。Python／C 習慣的 `0 to N-1` 迴圈會**漏掉第 N 格**，`Array_Sum(_arr, 1, N)` 這類以 1 起算的區間也就對不上。`[0]` 實際上可以存取（官方 Preset `CalcVWAPDistribution` 把 `day_dist[0]` 當累加的前置值），但不在官方說明的範圍內，不要拿來存資料。`Array: _arr[](0);` 宣告的動態陣列「已宣告但還不能用」，必須先用 `Array_SetMaxIndex(陣列, 個數)` 設定大小（僅支援一維）。
+
+```xs
+// ❌ 錯誤：從 0 起算；動態陣列沒設大小就寫入
+Array: _Prices[10](0);
+Array: _Buf[](0);
+for _i = 0 to 9 begin
+    _Prices[_i] = Close[_i];
+end;
+_Buf[1] = Close;
+
+// ✅ 正確：索引 1 到 10；動態陣列先設大小
+Array: _Prices[10](0);
+Array: _Buf[](0);
+for _i = 1 to 10 begin
+    _Prices[_i] = Close[_i - 1];
+end;
+Array_SetMaxIndex(_Buf, 5);
+_Buf[1] = Close;
+```
+
+注意：這只適用於**陣列**。序列的 `Close[0]` 是當根值、完全合法，不要跟著改。

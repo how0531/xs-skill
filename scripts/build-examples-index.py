@@ -60,7 +60,7 @@ def scene_issue(xc, ref, block):
     原文是網頁擷取的 Markdown 跳脫文字（\\= \\< \\*），先還原再檢查；不檢查本 skill 命名規範。"""
     body = '\n'.join(l for l in block.split('\n') if not l.startswith('來源：'))
     code = re.sub(r'\\([=<>*+_\-\[\]#.!(){}|`])', r'\1', body)
-    found = xc.check(code, ref[0], ref[1], False)
+    found = xc.check(code, ref[0], ref[1], False, ARITY)
     notes = []
     if any(level == 'ERROR' for _, level, _ in found) or re.search(r'^\s*nput\s*:', code, re.M | re.I):
         notes.append('原文程式碼殘缺（begin/end 或 if/then 不完整，擷取時遺失字元）')
@@ -75,6 +75,7 @@ def scene_issue(xc, ref, block):
 
 XC = load_checker()
 REF = XC.load_reference()
+ARITY = XC.load_arity()
 ISSUES = {num: note for num, note in ((n, scene_issue(XC, REF, b)) for n, b in blocks.items()) if note}
 
 
@@ -257,7 +258,7 @@ lines.append('## 也可參考')
 lines.append('')
 lines.append('- `references/master-guide.md` — 程序性規則：撰寫流程、可行性預審、look-ahead bias、註解風格、資源宣告')
 lines.append('- `references/cheatsheet.md` — 純查表：函數分類、欄位命名、頻率商品相容、常用片段')
-lines.append('- `references/anti-patterns.md` — 32 條踩雷對照與重構案例（含頻率切換、欄位正名、變數命名片段衝突、部位 log 方向 vs 狀態、SDT 共享資料表）')
+lines.append('- `references/anti-patterns.md` — 34 條踩雷對照與重構案例（含頻率切換、欄位正名、變數命名片段衝突、部位 log 方向 vs 狀態、SDT 共享資料表、交易指令順序、陣列索引）')
 lines.append('- `references/script-types/*.md` — 五種腳本類別的專屬規範')
 lines.append('')
 

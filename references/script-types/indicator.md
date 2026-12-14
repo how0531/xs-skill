@@ -224,7 +224,7 @@ var: _middle(0), _upper(0), _lower(0), _std(0);
 _middle = Average(Close, _Length);
 
 // 計算標準差
-_std = StandardDev(Close, _Length);
+_std = StandardDev(Close, _Length, 1);   // 第三參數：1 = 母體、2 = 樣本（官方 BollingerBand 用 1）
 
 // 計算上下軌
 _upper = _middle + (_StdDev * _std);

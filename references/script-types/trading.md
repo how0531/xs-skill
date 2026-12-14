@@ -84,6 +84,32 @@ if filled < 0 and position < 0 and filled = position and (出場條件) then beg
 end;
 ```
 
+#### 4️⃣ 例外：部分成交時的保護性出場（停損、收盤強平）
+
+`filled = position` 擋的是「委託在途時重複送單」，但**部分成交**時（如 `Position = 2`、`Filled = 1`）它也會把停損擋住，
+部位就這樣卡著沒人處理。保護性出場改成只要求「有實際部位、且策略還沒送出平倉」：
+
+```delphi
+// 多單停損／強平：不等全部成交
+if filled > 0 and position > 0 and (停損或強平條件) then begin
+    SetPosition(0, MARKET, label:="停損出場");
+end;
+```
+
+- 不會重複送單：`SetPosition(0)` 之後下一次洗價 `Position` 已是 0，條件不再成立。
+- 未成交的那部分不用自己刪：官方說明 SetPosition 遇到先前委託未完全成交時，會**先刪除該委託，再依實際成交量送出新委託**（xshelp/TRANSACTIONFUNC.md「交易指令的執行方式」範例 #4）。
+- 一般的訊號出場（交叉、時間）仍可沿用 `filled = position`；本段是依上述官方機制推導的設計，不是官方原文的規定。
+
+### ⚠️ 一次洗價只執行第一個交易指令
+
+官方規則（xshelp/TRANSACTIONFUNC.md「交易指令的優先順序」）：
+
+1. `Position`、`Filled` 是**洗價前的快照**，同一次洗價內呼叫 `SetPosition` 後不會馬上改變。
+2. 同一次洗價呼叫多個交易指令時，**只執行第一個**，之後的全部忽略。
+
+所以程式碼順序就是優先順序：**強平、停損寫在最前面，進場寫在最後**，並用 `else if` 串成單一路徑，
+避免「停利先被呼叫、停損被忽略」或同一次洗價先出場又進場（見 anti-patterns #33）。
+
 ## 2. 期貨 vs 股票交易差異
 
 ### 商品類型判斷
@@ -137,34 +163,8 @@ if position <> 0 and _OutCondition then setposition(0, market);
 
 ## 3. 股票交易專屬規範
 
-### 部位狀態檢查模板
-
-#### 1️⃣ 進場前檢查
-
-```delphi
-// 確保空手且無未成交委託
-if filled = 0 and position = 0 and (進場條件) then begin
-    SetPosition(...);
-end;
-```
-
-#### 2️⃣ 多單出場前檢查
-
-```delphi
-// 確保實際持有多單且與策略一致
-if filled > 0 and position > 0 and filled = position and (出場條件) then begin
-    SetPosition(0);
-end;
-```
-
-#### 3️⃣ 空單出場前檢查
-
-```delphi
-// 確保實際持有空單且與策略一致
-if filled < 0 and position < 0 and filled = position and (出場條件) then begin
-    SetPosition(0);
-end;
-```
+股票（含 ETF）一律套用 §1 的雙重部位檢查模板（進場 `filled = 0 and position = 0`、出場 `filled = position`，
+部分成交時的保護性出場見 §1 例外），單位是「張」（見 §7）；期貨的差異見 §2。
 
 ## 4. 波段策略專屬規範
 
@@ -446,6 +446,8 @@ _Lots = IntPortion(_Amount * 10000 / (GetField("漲停價", "D") * 1000));
 // ==============================
 // 5. 執行與輸出區
 // ==============================
+// 一次洗價只執行第一個交易指令（見 §1）：本範本的進場只在空手時、出場只在有部位時成立，彼此互斥；
+// 自行增加指令時，把強平、停損放在停利與加碼之前。部分成交時的停損寫法見 §1「例外」。
 
 // 5.1.1 進場邏輯（均線黃金交叉 + 濾網）
 Condition1 = GetField("估計量") >= _EstVolume; // 預估量濾網

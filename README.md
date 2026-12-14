@@ -2,7 +2,7 @@
 
 [Claude Code](https://docs.claude.com/en/docs/claude-code) Skill — 撰寫、修改、除錯 [XQ 全球贏家](https://www.xq.com.tw/) 平台的 **XScript（XS）程式碼**。
 
-涵蓋五大腳本類別：**指標**、**交易（自動交易/當沖/波段）**、**警示（策略雷達）**、**選股（選股中心）**、**函數**。內含完整撰寫規範、32 條常見錯誤對照、**622 個 xstrader 實戰場景索引**、179+216 函數分類速查、報價 132+資料 500+選股 400+ 三大欄位字典。
+涵蓋五大腳本類別：**指標**、**交易（自動交易/當沖/波段）**、**警示（策略雷達）**、**選股（選股中心）**、**函數**。內含完整撰寫規範、34 條常見錯誤對照、**622 個 xstrader 實戰場景索引**、179+216 函數分類速查、報價 132+資料 500+選股 400+ 三大欄位字典。
 
 ---
 
@@ -52,16 +52,17 @@ xq-xscript/
 │   ├── crawl_xshelp.py                      ← 爬官方 XSHelp 全站 → references/xshelp/（產出檔勿手改）
 │   ├── build-preset-examples.py             ← 官方 XScript_Preset → references/preset/（產出檔勿手改）
 │   ├── build-xshelp-aliases.py              ← XSHelp rest API → references/xshelp/ALIASES.md（產出檔勿手改）
-│   ├── xs_check.py                          ← XS 靜態檢查：==、禁用名稱、begin/end、函數名與欄位字串是否存在
+│   ├── xs_check.py                          ← XS 靜態檢查：==、禁用名稱、begin/end、函數名與欄位字串是否存在、官方函數參數個數
 │   ├── check-consistency.py                 ← 檢查各文件的條數/項目數/eval 數是否一致
 │   └── write-eval-metadata.py               ← 產出各 eval 的 metadata（路徑可帶參數/環境變數）
 ├── evals/                                   ← 行為測試
 │   ├── evals.json                           ← 11 個 eval（prompt + expected_output）
-│   └── assertions.md                        ← 各 eval 的逐項 assertion
+│   └── assertions.md                        ← 各 eval 的逐項 assertion（含實跑紀錄）
+├── tests/                                   ← xs_check.py 回歸測試（python3 -m unittest discover -s tests）
 └── references/
     ├── master-guide.md                      ← **程序性規則**：撰寫流程、可行性預審、look-ahead bias 等
     ├── cheatsheet.md                        ← **純查表**：函數分類、欄位命名規則、頻率商品相容、常用片段
-    ├── anti-patterns.md                     ← **錯誤對照**：32 條常見錯誤 wrong → right（含營收年增率/負債總額正名、變數命名片段衝突、部位 log 方向 vs 狀態、SDT 共享資料表）
+    ├── anti-patterns.md                     ← **錯誤對照**：34 條常見錯誤 wrong → right（含營收年增率/負債總額正名、變數命名片段衝突、部位 log 方向 vs 狀態、SDT 共享資料表、交易指令順序、陣列索引）
     ├── error-codes.md                       ← **錯誤代碼**：指標/交易/雷達/選股四套官方對照表
     ├── examples-index.md                    ← **場景索引**：622 個實戰場景（場景 620–1241，主題分類含原始 URL）
     ├── xshelp/                              ← **官方文件鏡像**：51 分類 / 1664 項（爬蟲生成勿手改，含選單外分類 SDT/ATTRFIELD/RESTMISC）
