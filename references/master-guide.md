@@ -175,9 +175,9 @@
     - `MyGroup[i]` 取得第 i 個成員代碼
   - **範例**：
     ```delphi
-    input: OpGroup(Group);
-    for value1 = 1 to GroupSize(OpGroup) begin
-        Print(OpGroup[value1], GetSymbolField(OpGroup[value1], "Close"));
+    input: _OpGroup(Group);
+    for value1 = 1 to GroupSize(_OpGroup) begin
+        Print(_OpGroup[value1], GetSymbolField(_OpGroup[value1], "Close"));
     end;
     ```
 

@@ -172,8 +172,6 @@ outputField3(holdingRank.pos[1], "上期排名");
 要做「**先 A 排名前 10，這 10 檔再用 B 排名前 10**」這類兩層篩選，宣告兩個 Rank，**在第二個 Rank 內把不符第一層的商品 retval 打成極小值（-999）擠到最後**：
 
 ```delphi
-input: Ndays(3, "近幾日");
-
 // 第一層：主力持股增加排名
 rank myRank1 begin
     var: _N(3);

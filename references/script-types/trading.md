@@ -85,20 +85,20 @@ input: _Market(1, "商品類型", InputKind:=Dict(["股票", 1], ["期貨", 2]))
 input: _GoalPrice(30, "上漲點數"),
        _StopLost(50, "跌破點數");
 
-var: InCondition(false), OutCondition(false);
+var: _InCondition(false), _OutCondition(false);
 
 // 僅支援分鐘
 if barfreq <> "Min" then raiseRunTimeError("僅支援分鐘");
 
 // 進場條件
-InCondition = close - GetField("開盤價", "D") >= _GoalPrice;
+_InCondition = close - GetField("開盤價", "D") >= _GoalPrice;
 
 // 出場條件
-OutCondition = filledAvgPrice - close >= _StopLost;
+_OutCondition = filledAvgPrice - close >= _StopLost;
 
 // 期貨不需要 Filled=Position 雙重檢查
-if position = 0 and InCondition then setposition(1, market);
-if position <> 0 and OutCondition then setposition(0, market);
+if position = 0 and _InCondition then setposition(1, market);
+if position <> 0 and _OutCondition then setposition(0, market);
 ```
 
 **注意：**
@@ -749,11 +749,11 @@ if BarFreq <> "Min" or BarInterval <> 15 then RaiseRunTimeError("限用15分鐘"
 // 2. 參數宣告
 input: _StartTime(084500, "程式開始時間");
 input: _FastLen(5, "DIF短天數"), _SlowLen(25, "DIF長天數"), _MACDLen(2, "MACD天數");
-input: _TrendFast(13, "趨勢DIF短天數"), _TrendSlow(89, "趨勢DIF長天數"), _TrendMACD(34, "趨勢MACD天數");
+input: _TrendFast(13, "趨勢DIF短天數"), _TrendSlow(89, "趨勢DIF長天數"), _TrendMACDLen(34, "趨勢MACD天數");
 input: _StopLossPoint(35, "停損點數"), _TrailingPercent(0.2, "移動停利啟動%");
 
 // 設定最大引用筆數 (重要：包含長週期參數)
-SetTotalBar(MaxList(_TrendFast, _TrendSlow, _TrendMACD) * 4 + 100);
+SetTotalBar(MaxList(_TrendFast, _TrendSlow, _TrendMACDLen) * 4 + 100);
 
 // 3. 變數宣告
 var: _Price(0);
@@ -774,7 +774,7 @@ _Osc = _Dif - _Macd;
 
 // 長週期 (13/89/34) - 用長參數模擬大趨勢，避免跨頻率
 _TrendDif = XAverage(_Price, _TrendFast) - XAverage(_Price, _TrendSlow);
-_TrendMacd = XAverage(_TrendDif, _TrendMACD);
+_TrendMacd = XAverage(_TrendDif, _TrendMACDLen);
 _TrendOsc = _TrendDif - _TrendMacd;
 
 if CurrentTime >= _StartTime then begin
@@ -967,14 +967,14 @@ end;
 // 執行頻率：日 (因為要掃描收盤價)
 setTotalBar(1);
 
-input: OpGroup(Group); // 群組變數
-var: OpGroupSize(0), i(0);
+input: _OpGroup(Group); // 群組變數
+var: _OpGroupSize(0), _i(0);
 
-OpGroupSize = GroupSize(OpGroup); // 取得群組大小
+_OpGroupSize = GroupSize(_OpGroup); // 取得群組大小
 
-for i = 1 to OpGroupSize begin
-    // 取得第 i 個成員代碼與收盤價
-    Print(OpGroup[i], GetSymbolField(OpGroup[i], "Close", "D"));
+for _i = 1 to _OpGroupSize begin
+    // 取得第 _i 個成員代碼與收盤價
+    Print(_OpGroup[_i], GetSymbolField(_OpGroup[_i], "Close", "D"));
 end;
 ```
 

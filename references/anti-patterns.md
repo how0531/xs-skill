@@ -17,6 +17,7 @@
 | `==`（相等比較） | `=` | XS 賦值與相等比較都用 `=` |
 | `MINVAL` (Input 屬性) | XS 不支援 | 改用條件判斷做下限檢查 |
 | `NewDay` / `IsFirstBar` | `IsFirstCall("Date")` 或 `Date <> Date[1]` | 兩者都不在官方函數清單（當日首根 K 的官方函數是 `IsSessionFirstBar`） |
+| `SetPlotColor(1, Red)` | 拆成兩個 `Plot` 序列，搭配 `NoPlot` | XS 腳本不能設定繪圖顏色，也沒有 `Red`／`Green` 顏色常數；顏色由使用者在「繪圖設定」調整（見 indicator.md「依數值變色」） |
 | `Close of "2330"` | `GetSymbolField("2330", "收盤價")` | `of` 在 XS 是「忽略字」（SKIPWORD），編譯時直接略過、沒有任何作用，不能拿來指定商品 |
 
 ### XS 的 Buy／Sell／Short／Cover：同名不同義
@@ -317,24 +318,24 @@ value1 = GetField("內盤量", "D");
 
 ```xs
 // ❌ 錯誤：用 Numeric 無法回傳數值
-input: Result(Numeric);
-Result = Average(Price, Length);
+input: _Result(Numeric);
+_Result = Average(_Price, _Length);
 
 // ✅ 正確：需回傳的參數使用 NumericRef
-input: Result(NumericRef);
-Result = Average(Price, Length);
+input: _Result(NumericRef);
+_Result = Average(_Price, _Length);
 ```
 
 ## 17. 函數腳本：陣列未宣告大小
 
 ```xs
 // ❌ 錯誤：不知道陣列長度
-input: MyArray(NumericArray);
+input: _MyArray(NumericArray);
 
 // ✅ 正確：用 [X] 宣告大小變數
-input: MyArray[X](NumericArray);
+input: _MyArray[X](NumericArray);
 for Value1 = 1 to X begin
-    // 使用 MyArray[Value1]
+    // 使用 _MyArray[Value1]
 end;
 ```
 

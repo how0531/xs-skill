@@ -20,7 +20,7 @@
 
 用法：
     python3 scripts/xs_check.py 策略.xs              # 檢查 .xs 檔
-    python3 scripts/xs_check.py 說明.md              # 檢查 Markdown 內所有 ```xs 區塊
+    python3 scripts/xs_check.py 說明.md              # 檢查 Markdown 內所有 ```xs／```delphi 區塊
     python3 scripts/xs_check.py - < code.xs          # 從標準輸入讀
     python3 scripts/xs_check.py --no-style 官方.xs   # 不檢查本 skill 命名規範（檢查官方或他人程式碼時）
 結束碼：有 ERROR 或 STYLE 回傳 1，否則 0。
@@ -43,6 +43,7 @@ BANNED = {
     "entryprice": "XS 沒有 EntryPrice，改用 FilledAvgPrice",
     "exitprice": "XS 沒有 ExitPrice，最近一筆成交價用 FilledRecordPrice(FilledRecordCount)",
     "minval": "XS 的 input 不支援 MINVAL，改在主體做條件檢查",
+    "setplotcolor": "XS 沒有 SetPlotColor（腳本不能設繪圖顏色），要分色請拆成兩個 Plot 序列，顏色在繪圖設定調整",
 }
 DECL_KEYWORDS = {"input", "inputs", "var", "vars", "variable", "variables", "array", "arrays", "group"}
 # 欄位字串所在的引數位置：名稱含 Symbol 的版本第 1 個引數是商品代碼
@@ -60,7 +61,8 @@ FOREIGN = [
     (r"(?<![A-Za-z0-9_])of\s*\"", "of 是忽略字（編譯時略過），不能指定商品；跨商品用 GetSymbolField(\"代碼\", \"欄位\")"),
 ]
 RELATIVE_ORDERS = ("buy", "sell", "short", "cover")
-LITERAL = re.compile(r'^\s*(-?\d+(\.\d+)?|"[^"]*"|true|false)\s*$', re.I)
+LITERAL = re.compile(r'^\s*(-?\d+(\.\d+)?|"[^"]*"|true|false|'
+                     r'(numeric|string|truefalse)(series|simple|ref|array)?|group)\s*$', re.I)
 IDENT = r"[A-Za-z_][A-Za-z0-9_]*"
 
 
@@ -226,13 +228,24 @@ def check(src, names, fields, style=True):
 
     declared, decl_spans = declared_names(code)
 
+    # rank 區塊（選股排名）有自己的變數範圍，各 rank 內宣告同名變數不算重複
+    rank_spans = []
+    for m in re.finditer(r"(?<![A-Za-z_])rank\s+%s\s+begin(?![A-Za-z0-9_])" % IDENT, code, re.I):
+        depth = 0
+        for t in re.finditer(r"(?<![A-Za-z_])(begin|end)(?![A-Za-z0-9_])", code[m.end() - 5:], re.I):
+            depth += 1 if t.group(1).lower() == "begin" else -1
+            if depth == 0:
+                rank_spans.append((m.start(), m.end() - 5 + t.end()))
+                break
+
     seen = {}
     for pos, kw, name, args in declarations(code):
-        low = name.lower()
-        if low in seen:
-            add(pos, "ERROR", f"`{name}` 重複宣告")
+        scope = next((i for i, (a, b) in enumerate(rank_spans) if a <= pos < b), -1)
+        key = (scope, name.lower())
+        if key in seen or (scope >= 0 and (-1, key[1]) in seen):
+            add(pos, "ERROR", f"`{name}` 重複宣告（XS 不分大小寫）")
         else:
-            seen[low] = pos
+            seen[key] = pos
         if not style or kw == "group":
             continue
         if not name.startswith("_"):
@@ -300,10 +313,11 @@ def check(src, names, fields, style=True):
 
 
 def xs_blocks(md):
-    """回傳 Markdown 中每個 ```xs 區塊的 (起始行號, 內容)。"""
+    """回傳 Markdown 中每個 ```xs／```xscript／```delphi 區塊的 (起始行號, 內容)。
+    delphi 是本 repo 借來給 XS 上色的標籤（語法相近），一併檢查。"""
     blocks, lines, i = [], md.split("\n"), 0
     while i < len(lines):
-        if re.match(r"\s*```\s*(xs|xscript)\s*$", lines[i], re.I):
+        if re.match(r"\s*```\s*(xs|xscript|delphi)\s*$", lines[i], re.I):
             j = i + 1
             while j < len(lines) and not re.match(r"\s*```\s*$", lines[j]):
                 j += 1

@@ -534,6 +534,8 @@ value1 = average(Close, 20);     // 與 Average 等價
 
 **實務影響**：官方文件寫 `BarFreq` 回傳 `"Min"`、腳本寫成 `"min"`，**那不是 bug，不要去「修」**。同理不必為了大小寫統一去改動使用者既有腳本。
 
+**反過來的陷阱**：只差大小寫的兩個名稱是**同一個名稱**。`input: _TrendMACD(34)` 和 `var: _TrendMacd(0)` 會重複宣告；參數改叫 `_TrendMACDLen` 之類才分得開。
+
 要**區分**大小寫得改用字串函數並關掉預設：`StrCompare(a, b, False) = 0`（第三參數 False 才區分）。`StrStartWith` / `StrEndWith` 同樣預設不分大小寫。
 
 真正受大小寫影響的只有兩處：`FormatDate` 的格式代碼（`d`/`dd`/`M`/`MM` 靠大小寫與重複次數區分語意），以及 `GetInfo("AT_AID")` 這類需要精確比對的回傳字串（見 `script-types/trading.md` 鎖帳號段）。

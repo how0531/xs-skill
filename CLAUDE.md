@@ -88,7 +88,7 @@ DIGEST 條數、鏡像項目數、eval 數也有同樣的多處同步問題，�
 - 每句 `;` 結尾、`if-else` 用 `begin/end`
 - 欄位字串含單位後綴、頻率切換正名正確（月頻「月營收年增率」vs 季年頻「營收成長率」）
 - 欄位/函數名有疑義時以 `references/xshelp/`（官方鏡像）為準：`grep -rn "^## 名稱" references/xshelp/`
-- 跑 `python3 scripts/xs_check.py <檔案.md 或 .xs>`：會抽出 Markdown 裡所有 ```xs 區塊，檢查 `==`、
+- 跑 `python3 scripts/xs_check.py <檔案.md 或 .xs>`：會抽出 Markdown 裡所有 ```xs／```delphi 區塊（本 repo 用 delphi 標籤給 XS 上色），檢查 `==`、
   禁用名稱、begin/end、if/then、重複宣告、PineScript 殘留、函數名與欄位字串是否存在，以及 STYLE
   級的本 skill 命名規範（`_` 前綴、var 只放常數初始值）。文件中刻意示範的 ❌ 寫法（含同區塊
   ❌／✅ 對照造成的重複宣告）會被報出，屬預期；其餘 WARN 要逐條確認。檢查官方 Preset 或
@@ -102,6 +102,6 @@ python3 scripts/write-eval-metadata.py [WORKSPACE]  # 產出 eval metadata（路
 python3 scripts/build-preset-examples.py <Preset路徑> # 重建 references/preset/（需先 clone 官方 Preset）
 python3 scripts/crawl_xshelp.py [--only 分類CODE]   # 重爬 XSHelp 鏡像（--only 只重生單一分類並更新 INDEX 該列）
 python3 scripts/build-xshelp-aliases.py [--dump JSON] # 重建 ALIASES.md（線上抓 rest?a= 或讀已存的回應）
-python3 scripts/xs_check.py [--no-style] <檔案>     # XS 靜態檢查（.xs 或含 ```xs 區塊的 .md）
+python3 scripts/xs_check.py [--no-style] <檔案>     # XS 靜態檢查（.xs 或含 ```xs／```delphi 區塊的 .md）
 python3 scripts/check-consistency.py                # 計數同步點一致性檢查
 ```

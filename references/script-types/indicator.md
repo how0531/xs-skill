@@ -80,29 +80,29 @@ PlotFill(序列編號, vFrom, vTo, "序列名稱", shift:=N)
 **範例：一目均衡表 (Ichimoku Cloud)**
 
 ```delphi
-input: ConvPeriod(9, "轉換天數");
-input: BasePeriod(26, "樞紐天數");
-input: LagPeriod(52, "延遲天數");
+input: _ConvPeriod(9, "轉換天數");
+input: _BasePeriod(26, "樞紐天數");
+input: _LagPeriod(52, "延遲天數");
 
 // 轉換線
-Value1 = (Highest(High, ConvPeriod) + Lowest(Low, ConvPeriod)) / 2;
+Value1 = (Highest(High, _ConvPeriod) + Lowest(Low, _ConvPeriod)) / 2;
 
 // 樞紐線
-Value2 = (Highest(High, BasePeriod) + Lowest(Low, BasePeriod)) / 2;
+Value2 = (Highest(High, _BasePeriod) + Lowest(Low, _BasePeriod)) / 2;
 
 // 先行帶 A
 Value3 = (Value1 + Value2) / 2;
 
 // 先行帶 B
-Value4 = (Highest(High, LagPeriod) + Lowest(Low, LagPeriod)) / 2;
+Value4 = (Highest(High, _LagPeriod) + Lowest(Low, _LagPeriod)) / 2;
 
 // 繪圖
 Plot(1, value1, "轉換線");                      // 當根 K 棒
 Plot(2, value2, "樞紐線");                      // 當根 K 棒
-Plot(3, Close, "後行時間", shift:=-BasePeriod+1); // 向左偏移 25 根
-Plot(4, Value3, "先行時間(1)", shift:=BasePeriod-1); // 向右偏移 25 根
-Plot(5, Value4, "先行時間(2)", shift:=BasePeriod-1); // 向右偏移 25 根
-PlotFill(6, Value3, Value4, shift:=BasePeriod-1);   // 雲帶填充
+Plot(3, Close, "後行時間", shift:=-_BasePeriod+1); // 向左偏移 25 根
+Plot(4, Value3, "先行時間(1)", shift:=_BasePeriod-1); // 向右偏移 25 根
+Plot(5, Value4, "先行時間(2)", shift:=_BasePeriod-1); // 向右偏移 25 根
+PlotFill(6, Value3, Value4, shift:=_BasePeriod-1);   // 雲帶填充
 ```
 
 **使用場景：**
@@ -161,12 +161,19 @@ plot1(value1);
 SetPlotLabel(1, "自訂標籤名稱");
 ```
 
-#### 使用 SetPlotColor 設定顏色（若版本支援）
+#### 依數值變色：拆成兩個 Plot 序列
+
+XS **沒有**在腳本中設定繪圖顏色的函數（官方鏡像無 `SetPlotColor`，也沒有 `Red`／`Green` 顏色常數）；
+顏色一律由使用者在「繪圖設定」調整。要讓正負值顯示不同顏色，把它拆成兩個序列，各自在繪圖設定給色：
 
 ```delphi
-plot1(value1, "數值");
-if value1 > 0 then SetPlotColor(1, Red)
-else SetPlotColor(1, Green);
+if value1 >= 0 then begin
+    plot1(value1, "正值");
+    NoPlot(2);
+end else begin
+    plot2(value1, "負值");
+    NoPlot(1);
+end;
 ```
 
 ## 🔧 常見應用模板
@@ -388,41 +395,41 @@ end;
 **實戰範例：自動搜尋價平選擇權 (ATM Option Scanner)**
 
 ```delphi
-input: OPGroup(Group, "選擇權群組");
+input: _OPGroup(Group, "選擇權群組");
 
-variable: i(0), iSpotPrice(0), KK(0);
-variable: CC(0), PP(0);
-variable: isCallFound(false), isPutFound(false);
+variable: _i(0), _iSpotPrice(0), _KK(0);
+variable: _CC(0), _PP(0);
+variable: _isCallFound(false), _isPutFound(false);
 
 // 1. 取得標的價格與價平履約價
-iSpotPrice = GetSymbolField("FITMN*1.TF", "收盤價");
-KK = Round(iSpotPrice * 0.01, 0) * 100; // 假設間距 100
+_iSpotPrice = GetSymbolField("FITMN*1.TF", "收盤價");
+_KK = Round(_iSpotPrice * 0.01, 0) * 100; // 假設間距 100
 
 // 2. 遍歷群組尋找價平合約
-isCallFound = false;
-isPutFound = false;
+_isCallFound = false;
+_isPutFound = false;
 
-For i = 1 to GroupSize(OPGroup) begin
+For _i = 1 to GroupSize(_OPGroup) begin
     // 判斷該商品履約價是否等於價平
-    if GetSymbolInfo(OPGroup[i], "履約價") = KK then begin
+    if GetSymbolInfo(_OPGroup[_i], "履約價") = _KK then begin
 
         // 分別紀錄 Call 與 Put 的價格
-        if GetSymbolInfo(OPGroup[i], "買賣權") = "Call" then begin
-            CC = GetSymbolField(OPGroup[i], "Close");
-            isCallFound = true;
+        if GetSymbolInfo(_OPGroup[_i], "買賣權") = "Call" then begin
+            _CC = GetSymbolField(_OPGroup[_i], "Close");
+            _isCallFound = true;
         end else begin
-            PP = GetSymbolField(OPGroup[i], "Close");
-            isPutFound = true;
+            _PP = GetSymbolField(_OPGroup[_i], "Close");
+            _isPutFound = true;
         end;
 
         // 若兩者都找到則提早結束迴圈
-        if isCallFound and isPutFound then break;
+        if _isCallFound and _isPutFound then break;
     end;
 end;
 
 // 3. 輸出結果
-if isCallFound and isPutFound then begin
-    Print(Date, Time, "標的=", iSpotPrice, "價平=", KK, "Call=", CC, "Put=", PP);
+if _isCallFound and _isPutFound then begin
+    Print(Date, Time, "標的=", _iSpotPrice, "價平=", _KK, "Call=", _CC, "Put=", _PP);
 end;
 ```
 
@@ -593,7 +600,7 @@ Plot2(_MR, "月營收(億)");
 // 適用頻率：3分鐘
 if barFreq <> "Min" or barinterval <> 3 then raiseRunTimeError("限用3分鐘頻率");
 
-var: myBar(0);
+var: _myBar(0);
 var: _High1(0), _Low1(0);
 
 // 每日開盤第一根 3分K (09:03)
@@ -611,20 +618,20 @@ if date <> date[1] then begin
             // 改抓當前或前一根
             _High1 = GetField("High", "1");
             _Low1 = GetField("Low", "1");
-            myBar = currentBar; // 線段起點
+            _myBar = currentBar; // 線段起點
         end else begin
             // 正常開盤
             // 抓 09:01 的高低點
             _High1 = GetField("High", "1")[2];
             _Low1 = GetField("Low", "1")[2];
-            myBar = currentBar - 2; // 線段起點 (模擬 1分K 位置)
+            _myBar = currentBar - 2; // 線段起點 (模擬 1分K 位置)
         end;
     end;
 end;
 
 // 畫水平線 (從開盤延伸至今)
-plotline(1, myBar, _High1, currentBar, _High1, "第一根1分K高點", add:=1);
-plotline(2, myBar, _Low1, currentBar, _Low1, "第一根1分K低點", add:=1);
+plotline(1, _myBar, _High1, currentBar, _High1, "第一根1分K高點", add:=1);
+plotline(2, _myBar, _Low1, currentBar, _Low1, "第一根1分K低點", add:=1);
 ```
 
 ## 10. 統計分析專題 (Statistical Analysis)

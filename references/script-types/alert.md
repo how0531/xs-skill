@@ -88,20 +88,20 @@ value3 = GetField("Close", "Tick")[2];
 ReadTicks 會自動合併連續成交序列，簡化邏輯
 
 ```delphi
-input: filterMode(1, "篩選方式", inputkind:=dict(["買盤",1], ["賣盤",-1]));
-input: filterVolume(100, "大單門檻");
+input: _filterMode(1, "篩選方式", inputkind:=dict(["買盤",1], ["賣盤",-1]));
+input: _filterVolume(100, "大單門檻");
 
-var: intrabarpersist readtick_cookie(0);   // ReadTicks 內部使用
-array: tick_array[100, 11](0);              // 儲存 Tick 資料的二維陣列
-var: row_count(0), idx(0);
+var: intrabarpersist _readtick_cookie(0);   // ReadTicks 內部使用
+array: _tick_array[100, 11](0);              // 儲存 Tick 資料的二維陣列
+var: _row_count(0), _idx(0);
 
 // 讀取 Tick 資料
-row_count = ReadTicks(tick_array, readtick_cookie);
+_row_count = ReadTicks(_tick_array, _readtick_cookie);
 
-for idx = 1 to row_count begin
-    // tick_array[idx, 5] = 內外盤標記
-    // tick_array[idx, 10] = 總成交量（連續成交序列會自動合併）
-    if tick_array[idx, 5] = filterMode and tick_array[idx, 10] >= filterVolume then begin
+for _idx = 1 to _row_count begin
+    // _tick_array[_idx, 5] = 內外盤標記
+    // _tick_array[_idx, 10] = 總成交量（連續成交序列會自動合併）
+    if _tick_array[_idx, 5] = _filterMode and _tick_array[_idx, 10] >= _filterVolume then begin
         ret = 1;
         retMSG = "觸發大單";
     end;
@@ -155,30 +155,30 @@ value1 = GetField("TickGroup", "Tick");
 
 ```delphi
 // 設定 K 棒位置
-variable: idx_start(0), idx_end(0), interval_len(0);
-variable: yst_high(0);
+variable: _idx_start(0), _idx_end(0), _interval_len(0);
+variable: _yst_high(0);
 
 if Date <> Date[1] then begin
     // 取得昨日(Date[1]) 特定時間的 Offset
     // 12:00:00 (較早，Offset 較大)
-    idx_start = GetBarOffset(Date[1], 120000);
+    _idx_start = GetBarOffset(Date[1], 120000);
     // 13:29:00 (較晚，Offset 較小)
-    idx_end = GetBarOffset(Date[1], 132900);
+    _idx_end = GetBarOffset(Date[1], 132900);
 
     // 計算區間長度
-    interval_len = idx_start - idx_end;
+    _interval_len = _idx_start - _idx_end;
 
     // 確保區間有效
-    if idx_end > 0 and interval_len > 0 then begin
+    if _idx_end > 0 and _interval_len > 0 then begin
         // 計算該區間最高價
         // SimpleHighest(序列, 期數)[位移]
-        // 從 idx_end (昨日收盤前) 開始，往回算 interval_len 根
-        yst_high = SimpleHighest(High, interval_len)[idx_end];
+        // 從 _idx_end (昨日收盤前) 開始，往回算 _interval_len 根
+        _yst_high = SimpleHighest(High, _interval_len)[_idx_end];
     end;
 end;
 
 // 觸發條件
-if yst_high > 0 and Open < yst_high then begin
+if _yst_high > 0 and Open < _yst_high then begin
     ret = 1;
     retMSG = "開盤低於昨日午後高點";
 end;
@@ -187,22 +187,22 @@ end;
 **⚠️ 注意事項：**
 
 - `GetBarOffset` 回傳的是「距離現在」的根數，所以時間越早，數值越大。
-- 引用序列時，位移值應使用「較晚的時間點 (idx_end)」。
+- 引用序列時，位移值應使用「較晚的時間點 (`_idx_end`)」。
 
 ## 🔧 常見應用模板
 
 ### 📊 大單監控（使用報價欄位）
 
 ```delphi
-input: filterMode(1, "篩選方式", inputkind:=dict(["買盤",1], ["賣盤",-1]));
-input: filterVolume(100, "大單門檻");
+input: _filterMode(1, "篩選方式", inputkind:=dict(["買盤",1], ["賣盤",-1]));
+input: _filterVolume(100, "大單門檻");
 
 value1 = GetField("Time", "Tick");       // 時間
 value2 = GetField("Close", "Tick");      // 價格
 value3 = GetField("Volume", "Tick");     // 單量
 value4 = GetField("BidAskFlag", "Tick"); // 外盤=1, 內盤=-1
 
-if value4 = filterMode and value3 >= filterVolume then begin
+if value4 = _filterMode and value3 >= _filterVolume then begin
     ret = 1;
     retMSG = text("大單：", numtostr(value3, 0), "張");
 end;
@@ -212,7 +212,7 @@ end;
 
 ```delphi
 input: _S(group, "排行股票");
-array: rankRT[2000, 2](-9999);
+array: _rankRT[2000, 2](-9999);
 
 SetTotalBar(10);
 value1 = GroupSize(_S);
@@ -222,25 +222,25 @@ for value2 = 1 to value1 begin
     value3 = 100 * (GetSymbolField(_S[value2], "Close", default = 0)
         - GetSymbolField(_S[value2], "參考價", "D", default = 0))
         / GetSymbolField(_S[value2], "參考價", "D", default = 1);
-    rankRT[value2, 1] = strtonum(leftStr(_S[value2], 4));
-    rankRT[value2, 2] = value3;
+    _rankRT[value2, 1] = strtonum(leftStr(_S[value2], 4));
+    _rankRT[value2, 2] = value3;
 end;
 
 // 將陣列依漲跌幅排序
-Array_Sort2d(rankRT, 1, value1, 2, false);
+Array_Sort2d(_rankRT, 1, value1, 2, false);
 
 print("========== 漲跌幅前10 ==========");
 print("日期時間：", numtostr(datetime, 0));
 
 for value2 = 1 to 10 begin
     print(text("排名", numtostr(value2, 0), "商品: "),
-        text(numtostr(rankRT[value2, 1], 0), ".TW"),
-        " / 漲跌幅: ", rankRT[value2, 2]);
+        text(numtostr(_rankRT[value2, 1], 0), ".TW"),
+        " / 漲跌幅: ", _rankRT[value2, 2]);
 end;
 
 print("==============================");
 
-if symbol = text(numtostr(rankRT[1, 1], 0), ".TW") then begin
+if symbol = text(numtostr(_rankRT[1, 1], 0), ".TW") then begin
     ret = 1;
     retMSG = "進入漲幅榜首";
 end;
