@@ -130,4 +130,18 @@
 | eval-9 sdt-strategy-slot-backtest | 6/6 | 拆回測版／實盤版，實盤版用 `GetInfo("Instance") = 6` 擋回測 |
 | eval-10 multicharts-conv-exit | 5/5 | — |
 
-未跑：eval-0、1、4、5、6、7、8。
+### 2026-12-14（commit ee64acf 之後，補跑其餘 7 個）
+
+執行方式同上。7 份產出中有程式碼者（eval-1、4、6、7、8）經 `scripts/xs_check.py` 皆 exit 0。
+
+| eval | 結果 | 備註 |
+|---|---|---|
+| eval-0 type-ambiguous | 4/4 | 回答提到法人資料「17:00 後」更新，取自當時 SKILL.md 舊文字；已依 XQ 官方〈資料更新時間整理〉改為 19:30 |
+| eval-1 selector-revenue | 5/5 | `GetField("月營收年增率","M")`、`ret = 1`、OutputField |
+| eval-4 cross-frequency | 4/5 | `setbarback_or_settotalbar` 未過：程式碼沒有 `SetBarBack`／`SetTotalBar`。官方 Preset〈分鐘與日RSI.xs〉同樣沒有設定，是否必要未驗證，暫依 assertion 判不過 |
+| eval-5 infeasible-selector | 5/5 | 拒寫分鐘級選股，改建議警示腳本（`q_PriceChangeRatio`） |
+| eval-6 lookahead-bias | 4/4 | `GetField("外資買賣超張數","D")[1]`，說明 19:30 才更新 |
+| eval-7 field-rename | 5/5 | 負債總額／資產總額，含 `_asset <> 0` 除零防護 |
+| eval-8 intrabarpersist-detect-change | 5/5 | intrabarpersist 記錄前值，未使用 `position[1]` |
+
+11 個 eval 全數跑過一輪：合計 57/58。
