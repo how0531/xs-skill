@@ -391,12 +391,7 @@ outputField1(GetField("月營收", "M"), 0, "月營收");
 
 ### 通用注意事項
 
-1. **命名規範**：`input` 和 `var` 名稱前都加上 `_`
-2. **var 宣告限制**：var 只可以包含變數名稱與初始值
-3. **函數優先原則**：優先使用 XS 內建函數
-4. **序列存取方式**：使用方括號 `[]` 加索引值
-5. **首根 K 棒判斷**：不要用 `newday`，用 `Date <> Date[1]`
-6. **跨頻率取值**：直接用 `GetField`，不要用變數暫存
+適用所有腳本的通用規則（input/var 加 `_` 前綴、var 只放常數初始值、相等用 `=` 不用 `==`、回溯用 `Close[1]` 不用 `Close(-1)`、`intrabarpersist` 變數每日歸零用 `IsFirstCall("Date")`、跨頻率回溯直接寫 `GetField(...)[N]`、`SetTotalBar` 等預讀取函數不受 if 控制）統一見 `references/master-guide.md` §2.A 與 SKILL.md Step 4，本檔只列專屬注意事項。
 
 ### 選股腳本專屬注意
 

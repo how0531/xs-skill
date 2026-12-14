@@ -729,4 +729,4 @@ end;
 
 - 寫 SDT 前先確認執行平台與是否要回測（平台支援表見 `references/xshelp/DIGEST.md` SDT 段）
 - 比對寫入要放在獨立的 `if` 裡，不要和其他條件用 `and` 串在同一行：本 skill 沒有 XS 布林短路求值的官方依據，串在一起時即使前面條件為假，`SetValueIf` 仍可能被執行而改掉計數
-- 完整範例：trading.md §15（全策略持有名額鎖）
+- 完整範例：trading.md §18（全策略持有名額鎖）

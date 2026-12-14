@@ -309,7 +309,7 @@ value3 = GetField("營收成長率", "Q");
 | `FilledAtBroker` | 券商實際庫存（官方明言可能 ≠ `Filled`） | xshelp/TRANSACTIONFUNC.md |
 | `FilledRecordCount/Price/Qty/Date/BS` | 逐筆歷史成交紀錄，自算已實現損益 | xshelp/TRANSACTIONFUNC.md |
 | `FilledEntryDate` / `FilledEntryTime` | 目前未平倉部位（先進先出）第一筆建立日期／時間；配 `GetBarOffset(日期, 時間)` 算持有 K 棒數（取代 MultiCharts 的 `BarsSinceEntry`） | xshelp/TRANSACTIONFUNC.md |
-| `Buy` / `Sell` / `Short` / `Cover` | **相對**加減碼（`Buy(N)` = `SetPosition(Position + N)`），與 MultiCharts 同名指令語意不同；本 skill 進出場統一用 `SetPosition`（見 trading.md §16） | xshelp/TRANSACTIONFUNC.md |
+| `Buy` / `Sell` / `Short` / `Cover` | **相對**加減碼（`Buy(N)` = `SetPosition(Position + N)`），與 MultiCharts 同名指令語意不同；本 skill 進出場統一用 `SetPosition`（見 trading.md §19） | xshelp/TRANSACTIONFUNC.md |
 | `DefaultBuyPrice` / `DefaultSellPrice` | 官方標準的委託價換算（優於手刻漲停價算張數） | xshelp/TRANSACTIONFUNC.md |
 | `IsListedSymbol` | 判斷商品是策略原設定或後補庫存商品 | xshelp/TRANSACTIONFUNC.md |
 | `GetBarBack` / `GetTotalBar` | 讀出目前資料範圍設定值（與 Set 系列成對，可防呆） | xshelp/GENERALFUNC.md |

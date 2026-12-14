@@ -215,7 +215,7 @@
 - **CSV 匯入初始值**（只有自動交易中心支援，Scope = 策略共享）：介面「策略內共享 CSV」設定，不寫在腳本裡。**啟動時讀一次、之後不重讀不偵測異動**；勾自動儲存則每約 10 秒檢查有異動才寫回，閃退不保證完整；備份在 `<XQ>\XS\CSV\<策略名>\`，最多留 10 個。可勾「是否包含標題列」把第一列當欄位名。
 - **排序方向預設由小到大**：`SDT_Sort`／`SDT_SortKey`／`SDT_SortString` 的 `order` 預設 **-1 = 由小到大**，要由大到小傳 `order:=1`；`sorted_key_array`／`output_key_array` 必須傳一維**字串空陣列**（官方範例用動態陣列 `array: _keyName[]("");`，取回後用 `Array_GetMaxIndex` 得筆數）。
 - **CSV 操作細節**：策略啟動時先讀 CSV，讀完才啟動各商品；不勾「是否包含標題列」時，第一列 Key 欄若為空會出錯；勾了標題列，存檔時欄名寫回第一列，未勾則欄名被捨棄。自動儲存的備份檔名為 `<CSV檔名>_<啟動時間>.csv`。CSV 為 UTF-8 時用 Excel 直接開會亂碼，要從「資料 → 從文字檔」指定 UTF-8，或改用 Google Sheet／文字編輯器；CSV 編碼在介面的預覽畫面設定。
-- **官方範例本身的瑕疵（勿照抄）**：範例 1 在 `Print` 裡寫了 `SDT_GetValue_L(...)[1]`，與「不能用 `[n]` 取前期值」矛盾；範例 2 宣告 `_AVAILABLE_FUNDS`、`_TRADE_NUM`，內文卻用 `_availableFunds`、`_tradeNum`（不分大小寫但底線不同，是不同識別字），照抄會編譯失敗。本 skill 的改寫版見 trading.md §14、alert.md「SDT 跨商品分享運算值」。
+- **官方範例本身的瑕疵（勿照抄）**：範例 1 在 `Print` 裡寫了 `SDT_GetValue_L(...)[1]`，與「不能用 `[n]` 取前期值」矛盾；範例 2 宣告 `_AVAILABLE_FUNDS`、`_TRADE_NUM`，內文卻用 `_availableFunds`、`_tradeNum`（不分大小寫但底線不同，是不同識別字），照抄會編譯失敗。本 skill 的改寫版見 trading.md §17、alert.md「SDT 跨商品分享運算值」。
 - **SDT_GetKeys 無順序保證**：「存入順序不等於取回順序」；要依序處理必須改用 SDT_SortKey / SDT_Sort。
 - **統計函數的缺值處理不一致**：Average/Sum 把無法轉數值的列**以 0 計入**（會拉低平均）；Max/Min/Median 則是**略過**該列 — 兩族行為不同，混用要小心。
 - **SDT_Max/Min/Median 多 key 同值**：帶第二參數 output_key 可取回該筆 key；多筆並列時回傳「字串排序較小」的 key。

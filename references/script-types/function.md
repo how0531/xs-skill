@@ -195,21 +195,33 @@ input:
     _K_Out(NumericRef, "K值"),
     _D_Out(NumericRef, "D值");
 
-var: _rsv(0);
+var: _maxHigh(0), _minLow(0), _rsv(0);
 
-// 計算 RSV
-_rsv = 100 * (_ClosePrice - Lowest(_LowPrice, _Length))
-    / (Highest(_HighPrice, _Length) - Lowest(_LowPrice, _Length));
+_maxHigh = Highest(_HighPrice, _Length);
+_minLow = Lowest(_LowPrice, _Length);
 
-// 計算 K 值
-_K_Out = Average(_rsv, _SmoothK);
+// 計算 RSV：區間最高 = 最低（一字線、停牌）時分母為 0，改給中性值 50
+if _maxHigh <> _minLow then begin
+    _rsv = 100 * (_ClosePrice - _minLow) / (_maxHigh - _minLow);
+end else begin
+    _rsv = 50;
+end;
 
-// 計算 D 值
-_D_Out = Average(_K_Out, _SmoothD);
+// 計算 K、D 值（遞迴平滑，首根以 50 起算）
+if CurrentBar = 1 then begin
+    _K_Out = 50;
+    _D_Out = 50;
+end else begin
+    _K_Out = (_K_Out[1] * (_SmoothK - 1) + _rsv) / _SmoothK;
+    _D_Out = (_D_Out[1] * (_SmoothD - 1) + _K_Out) / _SmoothD;
+end;
 
 // 輸出 RSV
 _RSV_Out = _rsv;
 ```
+
+> 除以零防護與平滑公式對照官方 Preset `函數/技術指標/Stochastic.xs`（`references/preset/函數.md`）。
+> 任何以「區間高低差、前期值、成交量」當分母的計算都要先判斷不為 0，否則會產生執行錯誤（見 anti-patterns #7、error-codes.md）。
 
 **呼叫：**
 
@@ -338,9 +350,7 @@ input: _Length(NumericSimple);
 
 ### 通用注意事項
 
-1. **命名規範**：`input` 和 `var` 名稱前都加上 `_`
-2. **函數優先**：優先使用 XS 內建函數
-3. **參數類型定義清晰**：一定要正確宣告 Series/Simple/Ref
+適用所有腳本的通用規則（input/var 加 `_` 前綴、var 只放常數初始值、相等用 `=` 不用 `==`、回溯用 `Close[1]` 不用 `Close(-1)`、`intrabarpersist` 變數每日歸零用 `IsFirstCall("Date")`、跨頻率回溯直接寫 `GetField(...)[N]`、`SetTotalBar` 等預讀取函數不受 if 控制）統一見 `references/master-guide.md` §2.A 與 SKILL.md Step 4，本檔只列專屬注意事項。
 
 ### 函數腳本專屬注意
 

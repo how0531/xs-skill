@@ -455,35 +455,9 @@ end;
 
 ## 💡 xs-helper 最佳實踐
 
-### 通用注意事項（適用所有腳本）
+### 通用注意事項
 
-1. **命名規範**
-   - `input` 和 `var` 名稱前都加上 `_`，避免使用內建名稱
-   - 範例：`input: _Length(20);` ✅
-
-2. **var 宣告限制**
-   - var 只可以包含變數名稱與初始值，不能包含其他描述
-   - 範例：`var: _Flag(0);` ✅
-   - 錯誤：`var: _Flag(0, "標記");` ❌
-
-3. **函數優先原則**
-   - 優先使用 XS 內建函數，找不到才自己寫計算式
-   - 範例：`value1 = Average(Close, 20);` ✅（使用內建函數）
-   - 避免：手寫移動平均計算 ❌
-
-4. **序列存取方式**
-   - 使用方括號 `[]` 加索引值取得歷史資料
-   - 範例：`Close[1]`（昨日收盤）✅
-   - 錯誤：`Close(-1)` ❌
-
-5. **首根 K 棒判斷**
-   - 不要用 `newday` 判斷是否為當天第一根 K 棒
-   - 使用：`IsFirstCall("Date")`（intrabarpersist 變數）或 `Date <> Date[1]`（一般變數）✅
-
-6. **跨頻率取值注意**
-   - 如有需要取用前期資料且資料頻率與主頻不同時
-   - 不要使用變數，直接用 `GetField`，避免中間變數誤用
-   - 範例：`if Close > GetField("收盤價", "D") then ...` ✅
+適用所有腳本的通用規則（input/var 加 `_` 前綴、var 只放常數初始值、相等用 `=` 不用 `==`、回溯用 `Close[1]` 不用 `Close(-1)`、`intrabarpersist` 變數每日歸零用 `IsFirstCall("Date")`、跨頻率回溯直接寫 `GetField(...)[N]`、`SetTotalBar` 等預讀取函數不受 if 控制）統一見 `references/master-guide.md` §2.A 與 SKILL.md Step 4，本檔只列專屬注意事項。
 
 ### 指標腳本專屬注意事項
 

@@ -4,7 +4,33 @@
 
 專門處理 XS 交易腳本（Trading Script）的撰寫，確保符合 XQ 自動交易系統的部位管理規範、風險控制與防呆機制。
 
-## 🚨 核心強制規則
+## 目錄
+
+1. [核心強制規則](#1-核心強制規則)
+2. [期貨 vs 股票交易差異](#2-期貨-vs-股票交易差異)
+3. [股票交易專屬規範](#3-股票交易專屬規範)
+4. [波段策略專屬規範](#4-波段策略專屬規範)
+5. [取消委託 (CancelAllOrders)](#5-取消委託-cancelallorders)
+6. [防呆機制規範](#6-防呆機制規範)
+7. [張數計算規範](#7-張數計算規範)
+8. [逐筆洗價與狀態保存](#8-逐筆洗價與狀態保存)
+9. [完整交易腳本架構範本](#9-完整交易腳本架構範本)
+10. [狀態機設計（進階）](#10-狀態機設計進階)
+11. [實戰策略範例 (Reference Implementation)](#11-實戰策略範例-reference-implementation)
+12. [選擇權策略專題 (Option Strategy)](#12-選擇權策略專題-option-strategy)
+13. [進階語法專題 (Advanced Syntax)](#13-進階語法專題-advanced-syntax)
+14. [語法重構案例 (Refactoring Case Study)](#14-語法重構案例-refactoring-case-study)
+15. [期貨結算日自動轉倉（官方論壇實測範本）](#15-期貨結算日自動轉倉官方論壇實測範本)
+16. [自動交易與回測的官方眉角（XQ lesson 教學站彙整）](#16-自動交易與回測的官方眉角xq-lesson-教學站彙整)
+17. [SDT 共享資料表：多商品策略資金控管（官方範例）](#17-sdt-共享資料表多商品策略資金控管官方範例)
+18. [SDT 比對寫入：全策略最多同時持有 N 檔（名額鎖）](#18-sdt-比對寫入全策略最多同時持有-n-檔名額鎖)
+19. [部位指令全覽：SetPosition 與 Buy／Sell／Short／Cover](#19-部位指令全覽setposition-與-buysellshortcover)
+20. [xs-helper 最佳實踐](#20-xs-helper-最佳實踐)
+21. [撰寫檢查清單](#21-撰寫檢查清單)
+22. [官方範例索引](#22-官方範例索引)
+23. [參考資源](#23-參考資源)
+
+## 1. 核心強制規則
 
 ### ⚡ 雙重部位同步檢查（CRITICAL）
 
@@ -58,7 +84,7 @@ if filled < 0 and position < 0 and filled = position and (出場條件) then beg
 end;
 ```
 
-## 🔄 期貨 vs 股票交易差異
+## 2. 期貨 vs 股票交易差異
 
 ### 商品類型判斷
 
@@ -109,7 +135,7 @@ if position <> 0 and _OutCondition then setposition(0, market);
 
 ---
 
-## 📋 股票交易專屬規範
+## 3. 股票交易專屬規範
 
 ### 部位狀態檢查模板
 
@@ -140,7 +166,7 @@ if filled < 0 and position < 0 and filled = position and (出場條件) then beg
 end;
 ```
 
-## 📊 波段策略專屬規範
+## 4. 波段策略專屬規範
 
 ### 資源預載 (SetBarBack/SetTotalBar)
 
@@ -167,7 +193,7 @@ SetTotalBar(121); // 持有期數 + 安全邊界
 
 ---
 
-## 🗑️ 取消委託 (CancelAllOrders)
+## 5. 取消委託 (CancelAllOrders)
 
 **背景：** 用於安全地撤銷所有未成交的委託單，避免在刪改單過程中因成交導致部位不同步。
 
@@ -203,7 +229,7 @@ end;
 
 ---
 
-## 🛡️ 防呆機制規範
+## 6. 防呆機制規範
 
 ### 1️⃣ 環境與頻率防呆
 
@@ -284,7 +310,7 @@ if filled < 0 and position < 0 and value1 >= 9.5 then begin
 end;
 ```
 
-## 📊 張數計算規範
+## 7. 張數計算規範
 
 ### 🚨 強制規則：以「張」為單位
 
@@ -322,7 +348,7 @@ end;
 _Quantity = IntPortion(_Amount * 10000 / close);  // 這會算出「股數」而非「張數」
 ```
 
-## 📝 逐筆洗價與狀態保存
+## 8. 逐筆洗價與狀態保存
 
 ### IntrabarPersist 關鍵字
 
@@ -339,7 +365,7 @@ var: intrabarpersist _LastMonth(0);      // 最後成交月份
 var: intrabarpersist _EntryPrice(0);     // 進場價格
 ```
 
-## 🎯 完整交易腳本架構範本
+## 9. 完整交易腳本架構範本
 
 ### 當沖多單策略範例
 
@@ -513,9 +539,9 @@ end;
 
 ```
 
-## 🔧 狀態機設計（進階）
+## 10. 狀態機設計（進階）
 
-### 6.1 手動狀態追蹤模式 (進階)
+### 10.1 手動狀態追蹤模式 (進階)
 
 當不信任系統變數或需在回測與實盤間取得絕對一致性時，可使用 `IntrabarPersist` 自行紀錄進場資訊。
 
@@ -535,7 +561,7 @@ if Position = 1 and Filled = 1 and Date[20] >= _EntryDate then begin
 end;
 ```
 
-### 6.2 狀態機適用情境
+### 10.2 狀態機適用情境
 
 當腳本有超過 5 種進出場判斷機制時，建議使用狀態機
 
@@ -563,171 +589,7 @@ if _State = 3 and (出場條件) then begin
 end;
 ```
 
-## 💡 xs-helper 最佳實踐
-
-### 通用注意事項（適用所有腳本）
-
-1. **命名規範**
-   - `input` 和 `var` 名稱前都加上 `_`，避免使用內建名稱
-   - 範例：`input: _Amount(50);` ✅
-
-2. **var 宣告限制**
-   - var 只可以包含變數名稱與初始值，不能包含其他描述
-   - 範例：`var: intrabarpersist _Flag(0);` ✅
-
-3. **函數優先原則**
-   - 優先使用 XS 內建函數，找不到才自己寫計算式
-   - 範例：`value1 = Average(Close, 20);` ✅
-
-4. **序列存取方式**
-   - 使用方括號 `[]` 加索引值取得歷史資料
-   - 範例：`Close[1]`（昨日收盤）✅
-
-5. **首根 K 棒判斷**
-   - 不要用 `newday` 判斷是否為當天第一根 K 棒
-   - 使用：`IsFirstCall("Date")`（intrabarpersist 變數）或 `Date <> Date[1]`（一般變數）✅
-
-6. **跨頻率取值注意**
-   - 如有需要取用前期資料且資料頻率與主頻不同時
-   - 不要使用變數，直接用 `GetField`，避免中間變數誤用
-   - 範例：`if Close > GetField("收盤價", "D") then ...` ✅
-
-7. **優先執行與預讀取機制 (Runtime Behavior)**
-   - 某些函數在「初始化階段」執行，不受 if 條件控制
-   - **典型函數**：`SetTotalBar`, `SetBarFreq`, `GetSymbolField`
-   - **影響**：無法透過 if 動態決定是否讀取某商品資料，系統會預先載入
-   - 範例：`if ... then SetTotalBar(100);` (無效，全域生效) ❌
-
-### 交易腳本專屬注意事項
-
-- **部位函數**：進出場用 `setposition`，狀態用 `position`、`filled`；官方的 `Buy`／`Sell`／`Short`／`Cover` 是相對加減碼，只在明確要分批加減碼時用（見 §16）
-- **嚴禁使用**：`marketposition`（XQ 無此函數）
-- **雙重檢查**：所有部位判斷都必須同時檢查 `filled` 與 `position`
-- **狀態保存**：使用 `intrabarpersist` 宣告狀態變數
-
-## 📚 官方範例索引
-
-### XScript Preset 交易範例
-
-**資源位置：** 本地彙整檔 `references/preset/自動交易.md`（官方 [XScript_Preset](https://github.com/sysjust-xq/XScript_Preset) 的 `自動交易/` 目錄全文，先 `grep -n "^## .*關鍵字" references/preset/自動交易.md` 定位再讀該段）
-
-#### 🎯 0-基本語法（12 個核心範例）
-
-**必讀範例：**
-
-- `01-SetPosition.xs` - 完整的 SetPosition 函數說明
-  - 學習重點：Position 概念、預期部位設定
-  - 包含：市價委託、限價委託、讓價機制
-- `03-Filled.xs` - Filled 函數詳解
-  - 學習重點：實際部位查詢、成交狀態判斷
-  - 包含：Filled vs Position 差異說明
-
-- `07-Position跟Filled的異動時機點.xs` - 核心概念（重要）
-  - 學習重點：Position 與 Filled 何時會改變
-  - 包含：委託流程完整說明
-
-**進階範例：**
-
-- `04-SetPosition範例#4(追價).xs` - 追價策略
-- `04-SetPosition範例#5(加碼).xs` - 加碼邏輯
-- `05-FilledAvgPrice以及停損停利範例.xs` - 停損停利實作
-- `06-FilledRecord函數.xs` - 成交記錄查詢
-
-#### 📋 1-常用下單方式
-
-包含常見的下單模式範例：
-
-- 市價單、限價單
-- 追價單、停損單
-- 分批進場策略
-
-#### 🚪 2-下單出場方式
-
-包含各種出場策略：
-
-- 停損停利出場
-- 時間出場
-- 訊號反轉出場
-- 移動停損
-
-#### 🤖 3-Algo策略委託
-
-量化交易進階功能：
-
-- TWAP（時間加權平均價格）
-- VWAP（成交量加權平均價格）
-- 冰山委託
-
-#### 📊 常見技術分析
-
-基於技術指標的交易策略：
-
-- 均線策略
-- KD 策略
-- MACD 策略
-- 布林通道策略
-
-### 學習路徑建議
-
-#### 初學者（第 1-2 週）
-
-1. **必讀**：`01-SetPosition.xs` - 理解交易腳本基礎
-2. **必讀**：`03-Filled.xs` - 理解部位查詢
-3. **必讀**：`07-Position跟Filled的異動時機點.xs` - 理解核心機制
-4. **練習**：撰寫簡單的買進持有策略
-
-#### 進階者（第 3-4 週）
-
-1. **學習**：`05-FilledAvgPrice以及停損停利範例.xs` - 風險控制
-2. **學習**：`04-SetPosition範例#4(追價).xs` - 進階委託
-3. **練習**：撰寫均線交叉策略 + 停損停利
-4. **參考**：`常見技術分析` 資料夾的策略範例
-
-#### 專家（第 5 週以上）
-
-1. **研究**：`3-Algo策略委託` 資料夾
-2. **研究**：多策略組合
-3. **實戰**：回測優化、參數調整
-4. **進階**：開發自訂指標與函數
-
-### 範例特色標記
-
-我們為每個範例標記了特色，方便快速查找：
-
-- 🔰 **入門級**：適合初學者，概念清晰
-- ⭐ **推薦**：經典範例，必讀必懂
-- 🎯 **實戰**：可直接用於實盤
-- 🧪 **實驗**：進階技巧，需謹慎使用
-- 📖 **教學**：包含詳細註解說明
-
-## 📚 參考資源
-
-- **官方範例索引**: `references/examples-index.md` (自動交易腳本段落)
-- **XS 語法手冊**: <https://xshelp.xq.com.tw/XSHelp/>（SetPosition、Buy、Sell、GetQuote 等完整說明）
-- **常見錯誤**: `references/anti-patterns.md`
-- [XScript Preset Repository](https://github.com/sysjust-xq/XScript_Preset)
-
-### 官方範例庫（本地 `references/preset/`，來源 GitHub）
-
-- **官方範例集：** <https://github.com/sysjust-xq/XScript_Preset> 的 `自動交易/` 目錄
-- **12 個基本語法範例**
-- **完整的技術分析策略範例**
-
-## ✅ 撰寫檢查清單
-
-- [ ] 所有部位判斷都包含 `filled` 與 `position` 雙重檢查
-- [ ] 當沖腳本包含每日參數歸零機制
-- [ ] 包含環境預檢（頻率、商品資格）
-- [ ] 張數計算使用 `IntPortion` 且以「張」為單位
-- [ ] 使用 `intrabarpersist` 宣告狀態變數
-- [ ] 包含停損停利機制
-- [ ] 當沖腳本包含收盤前強制平倉
-- [ ] 空單腳本包含漲停前強制平倉
-- [ ] 所有 input 參數都加上 `_` 前綴且有中文描述
-- [ ] 關鍵邏輯有繁體中文註解
-- [ ] 註解不包含「強制模板」、「雙重判定」等提示詞相關字眼
-
-## 8. 實戰策略範例 (Reference Implementation)
+## 11. 實戰策略範例 (Reference Implementation)
 
 ### 📝 雙週期 MACD 當沖策略模板
 
@@ -840,7 +702,7 @@ if CurrentTime >= _StartTime then begin
 end;
 ```
 
-## 9. 選擇權策略專題 (Option Strategy)
+## 12. 選擇權策略專題 (Option Strategy)
 
 ### ⚠️ 舊世代 vs 現代化寫法對比
 
@@ -955,7 +817,7 @@ if (CurrentTime >= 133500) or (_Count > _MaxRetry) then begin
 end;
 ```
 
-## 10. 進階語法專題 (Advanced Syntax)
+## 13. 進階語法專題 (Advanced Syntax)
 
 ### 🔄 群組遍歷 (Group Iteration)
 
@@ -978,7 +840,7 @@ for _i = 1 to _OpGroupSize begin
 end;
 ```
 
-## 11. 語法重構案例 (Refactoring Case Study)
+## 14. 語法重構案例 (Refactoring Case Study)
 
 ### ⚠️ 可運行但有風險 (Running with Risks)
 
@@ -1040,7 +902,7 @@ end;
 if Time >= 134000 and Position <> 0 then SetPosition(0);
 ```
 
-## 12. 期貨結算日自動轉倉（官方論壇實測範本）
+## 15. 期貨結算日自動轉倉（官方論壇實測範本）
 
 **平台語意（虎科大許教授 2025-08-20 實測確認）**：監控「近月連續合約」（如 FITXN*1.TF）時，結算日跨合約切換（8 月 → 9 月）**在策略不中斷的情況下，`Position`、`Filled`、`intrabarpersist` 變數全部保留**。這是自動轉倉可行的前提。
 
@@ -1069,7 +931,7 @@ end;
 
 反面教訓（同串討論的原始想法為何行不通）：收盤後（非自動洗價）程式不執行，13:44 根本不會有洗價觸發判斷。注意本串**僅實測確認 `Position`/`Filled`/`intrabarpersist` 變數跨結算保留**；一般變數（如 `Value1`）是否同樣保留未經驗證。正解就是上面「盤中 13:29 記錄 → 15:00 重建」的兩段式。
 
-## 13. 自動交易與回測的官方眉角（XQ lesson 教學站彙整）
+## 16. 自動交易與回測的官方眉角（XQ lesson 教學站彙整）
 
 > 錯誤代碼另見 `references/error-codes.md`（自動交易 1000–1501）。
 
@@ -1097,7 +959,7 @@ end;
 - 自動交易僅支援證券、期貨帳號（複委託/群組/零股不支援）。
 - **鎖帳號**：`GetInfo("AT_AID")` 字串**區分大小寫**，但 XS 字串比對預設不分大小寫 — 要用 `StrCompare(a, b, False)=0` 才會區分大小寫來鎖定帳號（不符可 `RaiseRunTimeError` 擋下）。券商代碼由 `GetInfo("AT_BID")` 取得（SINOAP 永豐金、YUANTA 元大、KGIAP 凱基、FUBONFAP 富邦、MEGA 兆豐、SYSTRADE 內建模擬…）。
 
-## 14. SDT 共享資料表：多商品策略資金控管（官方範例）
+## 17. SDT 共享資料表：多商品策略資金控管（官方範例）
 
 > SDT 完整規範見 `references/xshelp/DIGEST.md` SDT 段。**`_L`（策略共享）僅策略雷達與自動交易實盤支援，回測不支援。** 用來讓同一策略掛的多檔商品互通交易狀態。
 
@@ -1136,11 +998,11 @@ if GetInfo("IsRealTime") = 1 and Condition1 and Condition3
 end;
 ```
 
-三個要點：① 市價單無法預知成交價，**送單時先用漲停價估占用資金**（保守），**成交後再以 `FilledAvgPrice` 更新**為實際成本；② 台股張數要 `× 1000` 換股數算金額；③ 跨商品「先讀 `_usedFund` 再決定下單」有競態風險，資金控管這種強一致需求，關鍵寫入可改用 `SDT_SetValueIf_L` 保證原子性（寫法見 §15）。
+三個要點：① 市價單無法預知成交價，**送單時先用漲停價估占用資金**（保守），**成交後再以 `FilledAvgPrice` 更新**為實際成本；② 台股張數要 `× 1000` 換股數算金額；③ 跨商品「先讀 `_usedFund` 再決定下單」有競態風險，資金控管這種強一致需求，關鍵寫入可改用 `SDT_SetValueIf_L` 保證原子性（寫法見 §18）。
 
-## 15. SDT 比對寫入：全策略最多同時持有 N 檔（名額鎖）
+## 18. SDT 比對寫入：全策略最多同時持有 N 檔（名額鎖）
 
-§14 的資金控管是「先讀總額再下單」，多檔同時觸發時可能一起超過上限。需要**硬上限**時，把名額做成計數器，用 `SDT_SetValueIf_L` 搶名額：只有「讀到的值寫入前沒被別檔改掉」的那檔會成功。
+§17 的資金控管是「先讀總額再下單」，多檔同時觸發時可能一起超過上限。需要**硬上限**時，把名額做成計數器，用 `SDT_SetValueIf_L` 搶名額：只有「讀到的值寫入前沒被別檔改掉」的那檔會成功。
 
 ```xs
 input: _MaxHold(3, "全策略最多持有檔數"), _Qty(1, "下單張數");
@@ -1181,9 +1043,9 @@ end;
 - `_HasSlot` 必須 `intrabarpersist`，否則下一次洗價就忘了自己占過名額，會重複歸還
 - key `"_ALL"` 是自訂字串，不是商品代碼；SDT 的 key 本來就可以是任何字串
 - `_L` 只能在自動交易**實盤**執行，回測會回錯誤；要先回測，請把名額鎖拿掉、改在回測報告看最大同時持倉
-- 官方範例 2 原文的變數名大小寫與底線不一致（宣告 `_AVAILABLE_FUNDS`、`_TRADE_NUM`，內文寫 `_availableFunds`、`_tradeNum`），照抄會編譯失敗；§14 已改成一致寫法
+- 官方範例 2 原文的變數名大小寫與底線不一致（宣告 `_AVAILABLE_FUNDS`、`_TRADE_NUM`，內文寫 `_availableFunds`、`_tradeNum`），照抄會編譯失敗；§17 已改成一致寫法
 
-## 16. 部位指令全覽：SetPosition 與 Buy／Sell／Short／Cover
+## 19. 部位指令全覽：SetPosition 與 Buy／Sell／Short／Cover
 
 官方 TRANSACTIONFUNC 有五個改部位的指令。`SetPosition` 給**絕對目標部位**，其餘四個是以目前 `Position` 為基準的**相對加減碼**（官方執行邏輯如下）：
 
@@ -1250,3 +1112,138 @@ end;
 ```
 
 官方範例：Preset `自動交易/0-基本語法/06-FilledRecord函數.xs`（本地彙整見 `references/preset/自動交易.md`）。
+
+## 20. xs-helper 最佳實踐
+
+### 通用注意事項
+
+適用所有腳本的通用規則（input/var 加 `_` 前綴、var 只放常數初始值、相等用 `=` 不用 `==`、回溯用 `Close[1]` 不用 `Close(-1)`、`intrabarpersist` 變數每日歸零用 `IsFirstCall("Date")`、跨頻率回溯直接寫 `GetField(...)[N]`、`SetTotalBar` 等預讀取函數不受 if 控制）統一見 `references/master-guide.md` §2.A 與 SKILL.md Step 4，本檔只列專屬注意事項。
+
+### 交易腳本專屬注意事項
+
+- **部位函數**：進出場用 `setposition`，狀態用 `position`、`filled`；官方的 `Buy`／`Sell`／`Short`／`Cover` 是相對加減碼，只在明確要分批加減碼時用（見 §19）
+- **嚴禁使用**：`marketposition`（XQ 無此函數）
+- **雙重檢查**：所有部位判斷都必須同時檢查 `filled` 與 `position`
+- **狀態保存**：使用 `intrabarpersist` 宣告狀態變數
+
+## 21. 撰寫檢查清單
+
+- [ ] 所有部位判斷都包含 `filled` 與 `position` 雙重檢查
+- [ ] 當沖腳本包含每日參數歸零機制
+- [ ] 包含環境預檢（頻率、商品資格）
+- [ ] 張數計算使用 `IntPortion` 且以「張」為單位
+- [ ] 使用 `intrabarpersist` 宣告狀態變數
+- [ ] 包含停損停利機制
+- [ ] 當沖腳本包含收盤前強制平倉
+- [ ] 空單腳本包含漲停前強制平倉
+- [ ] 所有 input 參數都加上 `_` 前綴且有中文描述
+- [ ] 關鍵邏輯有繁體中文註解
+- [ ] 註解不包含「強制模板」、「雙重判定」等提示詞相關字眼
+
+## 22. 官方範例索引
+
+### XScript Preset 交易範例
+
+**資源位置：** 本地彙整檔 `references/preset/自動交易.md`（官方 [XScript_Preset](https://github.com/sysjust-xq/XScript_Preset) 的 `自動交易/` 目錄全文，先 `grep -n "^## .*關鍵字" references/preset/自動交易.md` 定位再讀該段）
+
+#### 🎯 0-基本語法（12 個核心範例）
+
+**必讀範例：**
+
+- `01-SetPosition.xs` - 完整的 SetPosition 函數說明
+  - 學習重點：Position 概念、預期部位設定
+  - 包含：市價委託、限價委託、讓價機制
+- `03-Filled.xs` - Filled 函數詳解
+  - 學習重點：實際部位查詢、成交狀態判斷
+  - 包含：Filled vs Position 差異說明
+
+- `07-Position跟Filled的異動時機點.xs` - 核心概念（重要）
+  - 學習重點：Position 與 Filled 何時會改變
+  - 包含：委託流程完整說明
+
+**進階範例：**
+
+- `04-SetPosition範例#4(追價).xs` - 追價策略
+- `04-SetPosition範例#5(加碼).xs` - 加碼邏輯
+- `05-FilledAvgPrice以及停損停利範例.xs` - 停損停利實作
+- `06-FilledRecord函數.xs` - 成交記錄查詢
+
+#### 📋 1-常用下單方式
+
+包含常見的下單模式範例：
+
+- 市價單、限價單
+- 追價單、停損單
+- 分批進場策略
+
+#### 🚪 2-下單出場方式
+
+包含各種出場策略：
+
+- 停損停利出場
+- 時間出場
+- 訊號反轉出場
+- 移動停損
+
+#### 🤖 3-Algo策略委託
+
+量化交易進階功能：
+
+- TWAP（時間加權平均價格）
+- VWAP（成交量加權平均價格）
+- 冰山委託
+
+#### 📊 常見技術分析
+
+基於技術指標的交易策略：
+
+- 均線策略
+- KD 策略
+- MACD 策略
+- 布林通道策略
+
+### 學習路徑建議
+
+#### 初學者（第 1-2 週）
+
+1. **必讀**：`01-SetPosition.xs` - 理解交易腳本基礎
+2. **必讀**：`03-Filled.xs` - 理解部位查詢
+3. **必讀**：`07-Position跟Filled的異動時機點.xs` - 理解核心機制
+4. **練習**：撰寫簡單的買進持有策略
+
+#### 進階者（第 3-4 週）
+
+1. **學習**：`05-FilledAvgPrice以及停損停利範例.xs` - 風險控制
+2. **學習**：`04-SetPosition範例#4(追價).xs` - 進階委託
+3. **練習**：撰寫均線交叉策略 + 停損停利
+4. **參考**：`常見技術分析` 資料夾的策略範例
+
+#### 專家（第 5 週以上）
+
+1. **研究**：`3-Algo策略委託` 資料夾
+2. **研究**：多策略組合
+3. **實戰**：回測優化、參數調整
+4. **進階**：開發自訂指標與函數
+
+### 範例特色標記
+
+我們為每個範例標記了特色，方便快速查找：
+
+- 🔰 **入門級**：適合初學者，概念清晰
+- ⭐ **推薦**：經典範例，必讀必懂
+- 🎯 **實戰**：可直接用於實盤
+- 🧪 **實驗**：進階技巧，需謹慎使用
+- 📖 **教學**：包含詳細註解說明
+
+## 23. 參考資源
+
+- **官方範例索引**: `references/examples-index.md` (自動交易腳本段落)
+- **XS 語法手冊**: <https://xshelp.xq.com.tw/XSHelp/>（SetPosition、Buy、Sell、GetQuote 等完整說明）
+- **常見錯誤**: `references/anti-patterns.md`
+- [XScript Preset Repository](https://github.com/sysjust-xq/XScript_Preset)
+
+### 官方範例庫（本地 `references/preset/`，來源 GitHub）
+
+- **官方範例集：** <https://github.com/sysjust-xq/XScript_Preset> 的 `自動交易/` 目錄
+- **12 個基本語法範例**
+- **完整的技術分析策略範例**

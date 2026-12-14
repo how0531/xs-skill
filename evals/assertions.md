@@ -107,7 +107,7 @@
 
 ## eval-10: multicharts-conv-exit（MultiCharts 轉換：加減碼語意、持有 K 棒數、出場價）
 
-**核心測試**：anti-patterns #1、trading.md §16 — XS 同名不同義的 `Buy`/`Sell`，以及成交紀錄函數。
+**核心測試**：anti-patterns #1、trading.md §19 — XS 同名不同義的 `Buy`/`Sell`，以及成交紀錄函數。
 
 - `setposition_not_relative`：進出場用 `SetPosition(目標部位)`，不把 MultiCharts 的 `Buy`/`Sell` 直譯成 XS 的 `Buy(1)`/`Sell(1)`
 - `explains_relative_orders`：說明 XS 有 `Buy`/`Sell`，但語意是相對加減碼、與 MultiCharts 不同；說成「XS 沒有 Buy/Sell」算 fail

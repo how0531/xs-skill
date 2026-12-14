@@ -344,6 +344,10 @@ end;
 
 ## 💡 xs-helper 最佳實踐
 
+### 通用注意事項
+
+適用所有腳本的通用規則（input/var 加 `_` 前綴、var 只放常數初始值、相等用 `=` 不用 `==`、回溯用 `Close[1]` 不用 `Close(-1)`、`intrabarpersist` 變數每日歸零用 `IsFirstCall("Date")`、跨頻率回溯直接寫 `GetField(...)[N]`、`SetTotalBar` 等預讀取函數不受 if 控制）統一見 `references/master-guide.md` §2.A 與 SKILL.md Step 4，本檔只列專屬注意事項。
+
 ### 警示腳本專屬注意
 
 - **禁止使用 OutputField**：警示腳本不支援 OutputField
