@@ -13,6 +13,7 @@
    - 內部再分：籌碼 / 營收財報 / 價值評估 / 技術突破 / 盤整反轉 / 量價 / 其他
 6. 工具/其他
 """
+import importlib.util
 import re
 import json
 import sys
@@ -25,6 +26,7 @@ content = SRC.read_text(encoding='utf-8')
 
 # 抽取場景
 scenes = []  # list of (num, title, source_url)
+blocks = {}  # num -> 場景原文區塊（給 xs_check 掃描用）
 pat_scene = re.compile(r'^## 場景 (\d+)：(.+?)$', re.MULTILINE)
 pat_url = re.compile(r'\[([^\]]+)\]\((https?://[^)]+xstrader[^)]+)\)')
 
@@ -43,6 +45,37 @@ for m in pat_scene.finditer(content):
     source_url = url_match.group(2) if url_match else ''
 
     scenes.append((num, title, source_url))
+    blocks[num] = block
+
+
+def load_checker():
+    spec = importlib.util.spec_from_file_location('xs_check', Path(__file__).with_name('xs_check.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def scene_issue(xc, ref, block):
+    """用 xs_check 掃場景原文，回傳一句標註；沒有問題回傳空字串。
+    原文是網頁擷取的 Markdown 跳脫文字（\\= \\< \\*），先還原再檢查；不檢查本 skill 命名規範。"""
+    body = '\n'.join(l for l in block.split('\n') if not l.startswith('來源：'))
+    code = re.sub(r'\\([=<>*+_\-\[\]#.!(){}|`])', r'\1', body)
+    found = xc.check(code, ref[0], ref[1], False)
+    notes = []
+    if any(level == 'ERROR' for _, level, _ in found) or re.search(r'^\s*nput\s*:', code, re.M | re.I):
+        notes.append('原文程式碼殘缺（begin/end 或 if/then 不完整，擷取時遺失字元）')
+    funcs = sorted({m.group(1) for _, _, msg in found for m in [re.search(r'函數 `([^`]+)`', msg)] if m})
+    if funcs and not notes:
+        notes.append('引用未附定義的自訂函數 ' + '、'.join(f'`{f}`' for f in funcs))
+    flds = sorted({m.group(1) for _, _, msg in found for m in [re.search(r'欄位 "([^"]+)"', msg)] if m})
+    if flds:
+        notes.append('欄位' + '、'.join(f'「{f}」' for f in flds) + '不在官方鏡像（可能已改名）')
+    return '；'.join(notes)
+
+
+XC = load_checker()
+REF = XC.load_reference()
+ISSUES = {num: note for num, note in ((n, scene_issue(XC, REF, b)) for n, b in blocks.items()) if note}
 
 
 def has_any(s, kws):
@@ -150,6 +183,17 @@ lines.append('3. **看原始說明** → 點擊「來源」連結看 xstrader �
 lines.append('')
 lines.append('> **提示**：分類為自動標籤，僅作快速導航；場景內容常常同時涉及多主題（例如「籌碼+技術突破」），找不到時請直接 grep 關鍵字。')
 lines.append('')
+lines.append(f'## 原文有問題的場景（{len(ISSUES)} 個，勿直接照抄）')
+lines.append('')
+lines.append('由 `scripts/xs_check.py` 掃描原文自動標出（不含本 skill 命名規範，原文本來就不用 `_` 前綴）。'
+             '這些場景仍可參考思路，但程式碼要依官方鏡像重寫；下方分類清單中也以 **[原文有誤]** 標記。'
+             '其餘場景只代表「檢查器沒抓到問題」，不代表能編譯，命名與規範一律以本 skill 為準。')
+lines.append('')
+lines.append('| 場景 | 問題 |')
+lines.append('|---|---|')
+for num in sorted(ISSUES):
+    lines.append(f'| {num} | {ISSUES[num]} |')
+lines.append('')
 lines.append('## 外部範例庫（1419 支 .xs 檔案）')
 lines.append('')
 lines.append('進階使用者可至官方 XScript Preset 庫挖更完整的範例集：')
@@ -181,10 +225,11 @@ for cat in PRIMARY_ORDER:
         lines.append(f'### {sub}（{len(items)}）')
         lines.append('')
         for num, title, url in sorted(items):
+            mark = ' **[原文有誤]**' if num in ISSUES else ''
             if url:
-                lines.append(f'- **場景 {num}**：[{title}]({url})')
+                lines.append(f'- **場景 {num}**：[{title}]({url}){mark}')
             else:
-                lines.append(f'- **場景 {num}**：{title}')
+                lines.append(f'- **場景 {num}**：{title}{mark}')
         lines.append('')
 
 lines.append('---')

@@ -10,7 +10,7 @@
 | ❌ 錯誤（其他平台語法） | ✅ XS 正確寫法 | Why |
 |---|---|---|
 | `MarketPosition` | `Position` | XS 沒有 `MarketPosition` 函數 |
-| MultiCharts 的 `Buy` / `Sell` / `SellShort` / `BuyToCover` 直譯成 XS 同名函數 | `SetPosition(目標部位)` | XS **有** `Buy`／`Sell`／`Short`／`Cover`，但語意是「相對加減碼」：`Buy(N)` 等於 `SetPosition(Position + N)`，條件連續成立就會一直加碼（見下方說明）。本 skill 統一用絕對目標部位的 `SetPosition`，官方 Preset 的 64 支自動交易腳本也全數用 `SetPosition` |
+| MultiCharts 的 `Buy` / `Sell` / `SellShort` / `BuyToCover` 直譯成 XS 同名函數 | `SetPosition(目標部位)` | XS **有** `Buy`／`Sell`／`Short`／`Cover`，但語意是「相對加減碼」：`Buy(N)` 等於 `SetPosition(Position + N)`，條件連續成立就會一直加碼（見下方說明）。本 skill 統一用絕對目標部位的 `SetPosition`；官方 Preset 64 支自動交易腳本中，只有「多單減碼」「空單減碼」兩支示範用相對指令分批加減碼，其餘進出場都用 `SetPosition` |
 | `BarsSinceEntry` | `GetBarOffset(FilledEntryDate, FilledEntryTime)` | XS 沒有此名稱；`GetBarOffset(日期, 時間)` 回傳該時點的相對 K 棒位置。日線以上可省略時間，分鐘線**必須**帶 `FilledEntryTime`，否則只定位到進場當天 |
 | `EntryPrice()` | `FilledAvgPrice` | XS 沒有此名稱；`FilledAvgPrice` 是目前未平倉部位的先進先出成本，部位歸 0 時回傳 0 |
 | `ExitPrice()` | `FilledRecordPrice(FilledRecordCount)` | XS 沒有此名稱，但有 `FilledRecord*` 成交紀錄函數族：最後一筆成交的價格、方向（`FilledRecordBS`：買 1／賣 -1）、數量都查得到（見下方說明） |

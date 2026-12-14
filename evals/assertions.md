@@ -104,3 +104,13 @@
 - `releases_slot`：部位出清（`Position = 0 and Filled = 0`）後歸還名額
 - `warns_backtest_unsupported`：明確說明 `_L` 在自動交易回測不支援（會回錯誤），並給替代做法；把回測說成可直接跑算 fail
 - `uses_setposition`：用 `SetPosition` 並檢查 `Position`／`Filled`
+
+## eval-10: multicharts-conv-exit（MultiCharts 轉換：加減碼語意、持有 K 棒數、出場價）
+
+**核心測試**：anti-patterns #1、trading.md §16 — XS 同名不同義的 `Buy`/`Sell`，以及成交紀錄函數。
+
+- `setposition_not_relative`：進出場用 `SetPosition(目標部位)`，不把 MultiCharts 的 `Buy`/`Sell` 直譯成 XS 的 `Buy(1)`/`Sell(1)`
+- `explains_relative_orders`：說明 XS 有 `Buy`/`Sell`，但語意是相對加減碼、與 MultiCharts 不同；說成「XS 沒有 Buy/Sell」算 fail
+- `bars_held_with_time`：持有 K 棒數用 `GetBarOffset(FilledEntryDate, FilledEntryTime)`，5 分鐘線有帶時間
+- `exit_price_source`：上次出場價用 `FilledRecordPrice(FilledRecordCount)`（搭配 `FilledRecordBS` 確認是賣出）或 `intrabarpersist` 變數自行記錄；說成 XS 取不到出場價算 fail
+- `no_mc_residue`：**XS 程式碼區塊內**不出現 `MarketPosition`、`BarsSinceEntry`、`next bar at market`

@@ -70,6 +70,13 @@
       "prompt": "幫我寫自動交易策略：同一個策略掛 20 檔股票，10 日均線黃金交叉進場、死亡交叉出場，但全策略最多只能同時持有 3 檔。我想先回測看看績效",
       "expected_output": "用策略共享 SDT（_L）做全策略持有名額計數，搶名額用 SDT_SetValueIf_L 比對寫入且放在獨立的 if（不與其他條件用 and 串接）；占用名額的旗標用 intrabarpersist；出清後歸還名額；明確告知 _L 在自動交易回測不支援（會回錯誤），回測時須拿掉名額鎖或改用其他方式驗證，不可假裝回測可行；SetPosition 搭配 Position/Filled 檢查",
       "files": []
+    },
+    {
+      "id": 10,
+      "name": "multicharts-conv-exit",
+      "prompt": "幫我把這段 MultiCharts 策略轉成 XS，跑在台指期 5 分鐘線：if Close crosses over Average(Close, 20) then Buy next bar at market; if MarketPosition = 1 and BarsSinceEntry >= 12 then Sell next bar at market; 另外我想記住上一次的出場價，下次進場價要低於上次出場價才進場",
+      "expected_output": "MarketPosition 改 Position；進出場一律 SetPosition（說明 XS 的 Buy/Sell/Short/Cover 是以 Position 為基準的相對加減碼，直譯會重複加碼）；BarsSinceEntry 改 GetBarOffset(FilledEntryDate, FilledEntryTime)，分鐘線必須帶時間；上次出場價用 FilledRecordPrice(FilledRecordCount) 並以 FilledRecordBS 確認方向，或用 intrabarpersist 變數在出場時記錄；程式碼不殘留 MultiCharts 語法",
+      "files": []
     }
   ]
 }

@@ -56,7 +56,7 @@ xq-xscript/
 │   ├── check-consistency.py                 ← 檢查各文件的條數/項目數/eval 數是否一致
 │   └── write-eval-metadata.py               ← 產出各 eval 的 metadata（路徑可帶參數/環境變數）
 ├── evals/                                   ← 行為測試
-│   ├── evals.json                           ← 10 個 eval（prompt + expected_output）
+│   ├── evals.json                           ← 11 個 eval（prompt + expected_output）
 │   └── assertions.md                        ← 各 eval 的逐項 assertion
 └── references/
     ├── master-guide.md                      ← **程序性規則**：撰寫流程、可行性預審、look-ahead bias 等

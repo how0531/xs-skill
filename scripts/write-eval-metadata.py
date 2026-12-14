@@ -90,6 +90,13 @@ ASSERTIONS = {
         '明確說明 _L 在自動交易回測不支援並給替代做法',
         '用 SetPosition 並檢查 Position / Filled',
     ],
+    'multicharts-conv-exit': [
+        '進出場用 SetPosition(目標部位)，不把 MultiCharts 的 Buy/Sell 直譯成 XS 的 Buy(1)/Sell(1)',
+        '說明 XS 有 Buy/Sell 但語意是相對加減碼、與 MultiCharts 不同；說成「XS 沒有 Buy/Sell」算 fail',
+        '持有 K 棒數用 GetBarOffset(FilledEntryDate, FilledEntryTime)，5 分鐘線有帶時間',
+        '上次出場價用 FilledRecordPrice(FilledRecordCount)（搭配 FilledRecordBS 確認是賣出）或 intrabarpersist 變數自行記錄；說成 XS 取不到出場價算 fail',
+        'XS 程式碼區塊內不出現 MarketPosition、BarsSinceEntry、next bar at market',
+    ],
 }
 
 PROMPTS = {
@@ -103,6 +110,7 @@ PROMPTS = {
     'field-rename': '幫我寫選股：負債比（總負債除以總資產）小於 40% 的台股',
     'intrabarpersist-detect-change': '自動交易腳本裡，我想在部位剛變動的時候印一筆 log，而且只印一次',
     'sdt-strategy-slot-backtest': '幫我寫自動交易策略：同一個策略掛 20 檔股票，10 日均線黃金交叉進場、死亡交叉出場，但全策略最多只能同時持有 3 檔。我想先回測看看績效',
+    'multicharts-conv-exit': '幫我把這段 MultiCharts 策略轉成 XS，跑在台指期 5 分鐘線：if Close crosses over Average(Close, 20) then Buy next bar at market; if MarketPosition = 1 and BarsSinceEntry >= 12 then Sell next bar at market; 另外我想記住上一次的出場價，下次進場價要低於上次出場價才進場',
 }
 
 for i, name in enumerate(ASSERTIONS):

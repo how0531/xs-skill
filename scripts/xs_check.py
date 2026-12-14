@@ -9,6 +9,12 @@
   WARN   GetField / GetSymbolField / GetQuote / GetSymbolInfo 等的欄位字串，在鏡像與別名表都查不到
   WARN   q_ 報價欄位名稱在別名表查不到
   WARN   呼叫的函數不在 XSHelp 鏡像、也不是 Preset 函數或腳本內宣告的名稱（可能是自訂函數，請確認）
+  ERROR  同一個名稱重複宣告
+  ERROR  其他平台語法殘留：strategy.／ta.／request.／math. 前綴、&&、||
+  ERROR  `Close of "2330"`：of 是忽略字，不能指定商品
+  WARN   Buy／Sell／Short／Cover：XS 是相對加減碼，確認不是要 SetPosition(目標部位)
+  STYLE  本 skill 命名規範（官方原始碼不適用，可用 --no-style 關閉）：
+         input/var/array 名稱缺 `_` 前綴、var 帶描述文字、var 初始值不是常數
 
 不做的事：無法編譯、不檢查型別與語意、不檢查缺少的 `;`。通過檢查不等於能編譯成功。
 
@@ -16,7 +22,8 @@
     python3 scripts/xs_check.py 策略.xs              # 檢查 .xs 檔
     python3 scripts/xs_check.py 說明.md              # 檢查 Markdown 內所有 ```xs 區塊
     python3 scripts/xs_check.py - < code.xs          # 從標準輸入讀
-結束碼：有 ERROR 回傳 1，否則 0。
+    python3 scripts/xs_check.py --no-style 官方.xs   # 不檢查本 skill 命名規範（檢查官方或他人程式碼時）
+結束碼：有 ERROR 或 STYLE 回傳 1，否則 0。
 """
 import glob
 import io
@@ -47,6 +54,13 @@ FIELD_FUNCS = {
     "getsymbolfieldstartoffset": 1, "checksymbolfield": 1, "issupportsymbolfield": 1,
 }
 FIELD_SECTIONS = ("選股欄位", "資料欄位", "報價欄位", "屬性欄位")
+FOREIGN = [
+    (r"\b(strategy|ta|request|math)\.\w+", "PineScript 語法殘留，XS 沒有這種命名空間前綴"),
+    (r"&&|\|\|", "XS 的邏輯運算子是 and / or，沒有 && / ||"),
+    (r"(?<![A-Za-z0-9_])of\s*\"", "of 是忽略字（編譯時略過），不能指定商品；跨商品用 GetSymbolField(\"代碼\", \"欄位\")"),
+]
+RELATIVE_ORDERS = ("buy", "sell", "short", "cover")
+LITERAL = re.compile(r'^\s*(-?\d+(\.\d+)?|"[^"]*"|true|false)\s*$', re.I)
 IDENT = r"[A-Za-z_][A-Za-z0-9_]*"
 
 
@@ -145,6 +159,37 @@ def split_args(code, open_idx):
     return spans
 
 
+def split_top(text):
+    """以頂層逗號（不在 () 與 [] 內）切開，回傳 [(相對起點, 片段)]。"""
+    out, depth, start = [], 0, 0
+    for k, ch in enumerate(text):
+        if ch in "([":
+            depth += 1
+        elif ch in ")]":
+            depth -= 1
+        elif ch == "," and depth == 0:
+            out.append((start, text[start:k]))
+            start = k + 1
+    out.append((start, text[start:]))
+    return out
+
+
+def declarations(code):
+    """回傳 [(位置, 宣告關鍵字, 名稱, 括號內引數清單或 None)]。"""
+    decls = []
+    for m in re.finditer(r"\b(%s)\s*:(?!=)" % "|".join(DECL_KEYWORDS), code, re.I):
+        end = code.find(";", m.end())
+        end = len(code) if end < 0 else end
+        for off, item in split_top(code[m.end():end]):
+            im = re.match(r"\s*(?:intrabarpersist\s+)?(%s)\s*(\[[^\]]*\])?\s*(?:\((.*)\))?\s*$" % IDENT,
+                          item, re.I | re.S)
+            if not im:
+                continue
+            args = [a for _, a in split_top(im.group(3))] if im.group(3) is not None else None
+            decls.append((m.end() + off + im.start(1), m.group(1).lower(), im.group(1), args))
+    return decls
+
+
 def declared_names(code):
     """input/var/array 宣告區內、括號外的識別字都算宣告名稱。"""
     names, spans = set(), []
@@ -165,7 +210,7 @@ def declared_names(code):
     return names, spans
 
 
-def check(src, names, fields):
+def check(src, names, fields, style=True):
     code, strings = strip_code(src)
     string_at = {pos: s for pos, s in strings}
     issues = []
@@ -180,6 +225,27 @@ def check(src, names, fields):
         add(m.start(), "ERROR", f"`{m.group(0)}` 不是 XS 運算子（相等用 `=`，不等用 `<>`）")
 
     declared, decl_spans = declared_names(code)
+
+    seen = {}
+    for pos, kw, name, args in declarations(code):
+        low = name.lower()
+        if low in seen:
+            add(pos, "ERROR", f"`{name}` 重複宣告")
+        else:
+            seen[low] = pos
+        if not style or kw == "group":
+            continue
+        if not name.startswith("_"):
+            add(pos, "STYLE", f"`{name}` 缺 `_` 前綴（本 skill 規範：input/var 一律加 `_`，避開內建名稱）")
+        if kw.startswith("var") and args is not None:
+            if len(args) > 1:
+                add(pos, "STYLE", f"var `{name}` 只能有初始值，不要帶描述文字（見 anti-patterns #2）")
+            elif args and not LITERAL.match(args[0]):
+                add(pos, "STYLE", f"var `{name}` 的初始值不是常數，宣告 0 再在主體賦值（見 anti-patterns #2）")
+
+    for pat, msg in FOREIGN:
+        for m in re.finditer(pat, code, re.I):
+            add(m.start(), "ERROR", f"`{m.group(0).strip()}`：{msg}")
 
     def in_decl(pos):
         return any(a <= pos < b for a, b in decl_spans)
@@ -212,6 +278,9 @@ def check(src, names, fields):
         low = name.lower()
         if in_decl(m.start()):
             continue
+        if low in RELATIVE_ORDERS and low not in declared:
+            add(m.start(), "WARN", f"`{name}` 是相對加減碼（{name}(N) 以目前 Position 為基準），條件持續成立會重複下單；"
+                                   "進出場請確認不是要 SetPosition(目標部位)")
         if low in FIELD_FUNCS:
             spans = split_args(code, m.end() - 1)
             idx = FIELD_FUNCS[low]
@@ -245,6 +314,8 @@ def xs_blocks(md):
 
 
 def main(argv):
+    style = "--no-style" not in argv
+    argv = [a for a in argv if a != "--no-style"]
     if not argv:
         print(__doc__)
         return 2
@@ -258,9 +329,9 @@ def main(argv):
                 src, label = f.read(), path
         units = xs_blocks(src) if label.endswith(".md") else [(1, src)]
         for start, code in units:
-            for line, level, msg in check(code, names, fields):
+            for line, level, msg in check(code, names, fields, style):
                 print(f"{label}:{start + line - 1}: {level}: {msg}")
-                has_error = has_error or level == "ERROR"
+                has_error = has_error or level in ("ERROR", "STYLE")
     return 1 if has_error else 0
 
 

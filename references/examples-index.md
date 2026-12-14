@@ -12,6 +12,27 @@
 
 > **提示**：分類為自動標籤，僅作快速導航；場景內容常常同時涉及多主題（例如「籌碼+技術突破」），找不到時請直接 grep 關鍵字。
 
+## 原文有問題的場景（14 個，勿直接照抄）
+
+由 `scripts/xs_check.py` 掃描原文自動標出（不含本 skill 命名規範，原文本來就不用 `_` 前綴）。這些場景仍可參考思路，但程式碼要依官方鏡像重寫；下方分類清單中也以 **[原文有誤]** 標記。其餘場景只代表「檢查器沒抓到問題」，不代表能編譯，命名與規範一律以本 skill 為準。
+
+| 場景 | 問題 |
+|---|---|
+| 749 | 原文程式碼殘缺（begin/end 或 if/then 不完整，擷取時遺失字元） |
+| 817 | 欄位「投資損失」不在官方鏡像（可能已改名） |
+| 931 | 引用未附定義的自訂函數 `rangechange` |
+| 943 | 引用未附定義的自訂函數 `bs` |
+| 957 | 引用未附定義的自訂函數 `deviate` |
+| 1111 | 原文程式碼殘缺（begin/end 或 if/then 不完整，擷取時遺失字元） |
+| 1126 | 原文程式碼殘缺（begin/end 或 if/then 不完整，擷取時遺失字元） |
+| 1131 | 引用未附定義的自訂函數 `LongShortTrend` |
+| 1144 | 欄位「當日總成交筆數」不在官方鏡像（可能已改名） |
+| 1146 | 原文程式碼殘缺（begin/end 或 if/then 不完整，擷取時遺失字元） |
+| 1149 | 原文程式碼殘缺（begin/end 或 if/then 不完整，擷取時遺失字元） |
+| 1187 | 原文程式碼殘缺（begin/end 或 if/then 不完整，擷取時遺失字元） |
+| 1195 | 引用未附定義的自訂函數 `prevolumex` |
+| 1216 | 欄位「營業外支出合計」不在官方鏡像（可能已改名） |
+
 ## 外部範例庫（1419 支 .xs 檔案）
 
 進階使用者可至官方 XScript Preset 庫挖更完整的範例集：
@@ -265,7 +286,7 @@
 - **場景 1175**：[在開盤十五分鐘內找到今天可能漲停的股票](https://www.xq.com.tw/xstrader/%e5%9c%a8%e9%96%8b%e7%9b%a4%e5%8d%81%e4%ba%94%e5%88%86%e9%90%98%e5%85%a7%e6%89%be%e5%88%b0%e4%bb%8a%e5%a4%a9%e5%8f%af%e8%83%bd%e6%bc%b2%e5%81%9c%e7%9a%84%e8%82%a1%e7%a5%a8/)
 - **場景 1183**：[什麼樣的股票當天比較容易漲停板?](https://www.xq.com.tw/xstrader/%e4%bb%80%e9%ba%bc%e6%a8%a3%e7%9a%84%e8%82%a1%e7%a5%a8%e7%95%b6%e5%a4%a9%e6%af%94%e8%bc%83%e5%ae%b9%e6%98%93%e6%bc%b2%e5%81%9c%e6%9d%bf/)
 - **場景 1188**：[價量齊揚](https://www.xq.com.tw/xstrader/%e5%83%b9%e9%87%8f%e9%bd%8a%e6%8f%9a/)
-- **場景 1195**：[從預估量方向預測未來漲跌](https://www.xq.com.tw/xstrader/%e5%be%9e%e9%a0%90%e4%bc%b0%e9%87%8f%e6%96%b9%e5%90%91%e9%a0%90%e6%b8%ac%e6%9c%aa%e4%be%86%e6%bc%b2%e8%b7%8c/)
+- **場景 1195**：[從預估量方向預測未來漲跌](https://www.xq.com.tw/xstrader/%e5%be%9e%e9%a0%90%e4%bc%b0%e9%87%8f%e6%96%b9%e5%90%91%e9%a0%90%e6%b8%ac%e6%9c%aa%e4%be%86%e6%bc%b2%e8%b7%8c/) **[原文有誤]**
 - **場景 1196**：[預估個股的成交量](https://www.xq.com.tw/xstrader/%e9%a0%90%e4%bc%b0%e5%80%8b%e8%82%a1%e7%9a%84%e6%88%90%e4%ba%a4%e9%87%8f/)
 - **場景 1197**：[預估漲跌幅%!](https://www.xq.com.tw/xstrader/%e9%a0%90%e4%bc%b0%e6%bc%b2%e8%b7%8c%e5%b9%85/)
 - **場景 1209**：[什麼股票? 什麼前提下漲停的股票還可以留意?](https://www.xq.com.tw/xstrader/%e7%ac%ac%e4%b8%80%e6%a0%b9%e6%bc%b2%e5%81%9c%e7%9a%84%e7%ad%96%e7%95%a5/)
@@ -324,7 +345,7 @@
 - **場景 796**：[雲端策略中心精進版之9~多頭發動午餐奇襲](https://www.xq.com.tw/xstrader/%e9%9b%b2%e7%ab%af%e7%ad%96%e7%95%a5%e4%b8%ad%e5%bf%83%e7%b2%be%e9%80%b2%e7%89%88%e4%b9%8b9%e5%a4%9a%e9%a0%ad%e7%99%bc%e5%8b%95%e5%8d%88%e9%a4%90%e5%a5%87%e8%a5%b2/)
 - **場景 798**：[雲端策略中心精進版之7~分點進出異常賣出訊號](https://www.xq.com.tw/xstrader/%e9%9b%b2%e7%ab%af%e7%ad%96%e7%95%a5%e4%b8%ad%e5%bf%83%e7%b2%be%e9%80%b2%e7%89%88%e4%b9%8b7%e5%88%86%e9%bb%9e%e9%80%b2%e5%87%ba%e7%95%b0%e5%b8%b8%e8%b3%a3%e5%87%ba%e8%a8%8a%e8%99%9f/)
 - **場景 799**：[雲端策略中心精進版之6~分點進出異常買進訊號](https://www.xq.com.tw/xstrader/%e9%9b%b2%e7%ab%af%e7%ad%96%e7%95%a5%e4%b8%ad%e5%bf%83%e7%b2%be%e9%80%b2%e7%89%88%e4%b9%8b6%e5%88%86%e9%bb%9e%e9%80%b2%e5%87%ba%e7%95%b0%e5%b8%b8%e8%b2%b7%e9%80%b2%e8%a8%8a%e8%99%9f/)
-- **場景 817**：[打造一個專屬的上市櫃公司健康檢查表](https://www.xq.com.tw/xstrader/%e6%89%93%e9%80%a0%e4%b8%80%e5%80%8b%e5%b0%88%e5%b1%ac%e7%9a%84%e4%b8%8a%e5%b8%82%e6%ab%83%e5%85%ac%e5%8f%b8%e5%81%a5%e5%ba%b7%e6%aa%a2%e6%9f%a5%e8%a1%a8/)
+- **場景 817**：[打造一個專屬的上市櫃公司健康檢查表](https://www.xq.com.tw/xstrader/%e6%89%93%e9%80%a0%e4%b8%80%e5%80%8b%e5%b0%88%e5%b1%ac%e7%9a%84%e4%b8%8a%e5%b8%82%e6%ab%83%e5%85%ac%e5%8f%b8%e5%81%a5%e5%ba%b7%e6%aa%a2%e6%9f%a5%e8%a1%a8/) **[原文有誤]**
 - **場景 818**：[好久以來的第一根長紅到底能不能追？](https://www.xq.com.tw/xstrader/%e5%a5%bd%e4%b9%85%e4%bb%a5%e4%be%86%e7%9a%84%e7%ac%ac%e4%b8%80%e6%a0%b9%e9%95%b7%e7%b4%85%e5%88%b0%e5%ba%95%e8%83%bd%e4%b8%8d%e8%83%bd%e8%bf%bd%ef%bc%9f/)
 - **場景 819**：[好久以來的第一根長紅到底能不能追？](https://www.xq.com.tw/xstrader/%e5%a5%bd%e4%b9%85%e4%bb%a5%e4%be%86%e7%9a%84%e7%ac%ac%e4%b8%80%e6%a0%b9%e9%95%b7%e7%b4%85%e5%88%b0%e5%ba%95%e8%83%bd%e4%b8%8d%e8%83%bd%e8%bf%bd%ef%bc%9f/)
 - **場景 820**：[研究員生涯回憶之一 ~ 我們來談盈餘品質](https://www.xq.com.tw/xstrader/%e7%a0%94%e7%a9%b6%e5%93%a1%e7%94%9f%e6%b6%af%e5%9b%9e%e6%86%b6%e4%b9%8b%e4%b8%80-%e6%88%91%e5%80%91%e4%be%86%e8%ab%87%e7%9b%88%e9%a4%98%e5%93%81%e8%b3%aa/)
@@ -367,14 +388,14 @@
 - **場景 928**：[到底什麼樣的股票可以拿來當存股的標的??](https://www.xq.com.tw/xstrader/%e5%88%b0%e5%ba%95%e4%bb%80%e9%ba%bc%e6%a8%a3%e7%9a%84%e8%82%a1%e7%a5%a8%e5%8f%af%e4%bb%a5%e6%8b%bf%e4%be%86%e7%95%b6%e5%ad%98%e8%82%a1%e7%9a%84%e6%a8%99%e7%9a%84/)
 - **場景 929**：[到底什麼樣的股票可以拿來當存股的標的??](https://www.xq.com.tw/xstrader/%e5%88%b0%e5%ba%95%e4%bb%80%e9%ba%bc%e6%a8%a3%e7%9a%84%e8%82%a1%e7%a5%a8%e5%8f%af%e4%bb%a5%e6%8b%bf%e4%be%86%e7%95%b6%e5%ad%98%e8%82%a1%e7%9a%84%e6%a8%99%e7%9a%84/)
 - **場景 942**：[用XS寫籌碼集中度的選股策略](https://www.xq.com.tw/xstrader/%e7%94%a8xs%e5%af%ab%e7%b1%8c%e7%a2%bc%e9%9b%86%e4%b8%ad%e5%ba%a6%e7%9a%84%e9%81%b8%e8%82%a1%e7%ad%96%e7%95%a5/)
-- **場景 943**：[用XS寫籌碼集中度的選股策略](https://www.xq.com.tw/xstrader/%e7%94%a8xs%e5%af%ab%e7%b1%8c%e7%a2%bc%e9%9b%86%e4%b8%ad%e5%ba%a6%e7%9a%84%e9%81%b8%e8%82%a1%e7%ad%96%e7%95%a5/)
+- **場景 943**：[用XS寫籌碼集中度的選股策略](https://www.xq.com.tw/xstrader/%e7%94%a8xs%e5%af%ab%e7%b1%8c%e7%a2%bc%e9%9b%86%e4%b8%ad%e5%ba%a6%e7%9a%84%e9%81%b8%e8%82%a1%e7%ad%96%e7%95%a5/) **[原文有誤]**
 - **場景 945**：[急漲拉回轉強三部曲](https://www.xq.com.tw/xstrader/%e6%80%a5%e6%bc%b2%e6%8b%89%e5%9b%9e%e8%bd%89%e5%bc%b7%e4%b8%89%e9%83%a8%e6%9b%b2/)
 - **場景 949**：[火箭後拉回](https://www.xq.com.tw/xstrader/%e7%81%ab%e7%ae%ad%e5%be%8c%e6%8b%89%e5%9b%9e/)
 - **場景 950**：[逢低承接的力道](https://www.xq.com.tw/xstrader/%e7%9f%ad%e7%b7%9a%e6%ad%a2%e8%b7%8c%e7%9a%84%e8%a8%8a%e8%99%9f/)
 - **場景 954**：[John Bogle的股票預期報酬率模型](https://www.xq.com.tw/xstrader/john-bogle%e7%9a%84%e8%82%a1%e7%a5%a8%e9%a0%90%e6%9c%9f%e5%a0%b1%e9%85%ac%e7%8e%87%e6%a8%a1%e5%9e%8b/)
 - **場景 955**：[透過XS選股平台制訂選股策略的流程](https://www.xq.com.tw/xstrader/%e9%80%8f%e9%81%8exs%e9%81%b8%e8%82%a1%e5%b9%b3%e5%8f%b0%e5%88%b6%e8%a8%82%e9%81%b8%e8%82%a1%e7%ad%96%e7%95%a5%e7%9a%84%e6%b5%81%e7%a8%8b/)
 - **場景 956**：[關於背離的寫法](https://www.xq.com.tw/xstrader/%e9%97%9c%e6%96%bc%e8%83%8c%e9%9b%a2%e7%9a%84%e5%af%ab%e6%b3%95/)
-- **場景 957**：[關於背離的寫法](https://www.xq.com.tw/xstrader/%e9%97%9c%e6%96%bc%e8%83%8c%e9%9b%a2%e7%9a%84%e5%af%ab%e6%b3%95/)
+- **場景 957**：[關於背離的寫法](https://www.xq.com.tw/xstrader/%e9%97%9c%e6%96%bc%e8%83%8c%e9%9b%a2%e7%9a%84%e5%af%ab%e6%b3%95/) **[原文有誤]**
 - **場景 958**：[尋找那些跌過頭的股票](https://www.xq.com.tw/xstrader/%e5%b0%8b%e6%89%be%e9%82%a3%e4%ba%9b%e8%b7%8c%e9%81%8e%e9%a0%ad%e7%9a%84%e8%82%a1%e7%a5%a8/)
 - **場景 961**：[幫手中持股設定賣出訊號出現時的通知機制](https://www.xq.com.tw/xstrader/%e5%b9%ab%e6%89%8b%e4%b8%ad%e6%8c%81%e8%82%a1%e8%a8%ad%e5%ae%9a%e8%b3%a3%e5%87%ba%e8%a8%8a%e8%99%9f%e5%87%ba%e7%8f%be%e6%99%82%e7%9a%84%e9%80%9a%e7%9f%a5%e6%a9%9f%e5%88%b6/)
 - **場景 962**：[那些股票有年底作帳行情?](https://www.xq.com.tw/xstrader/%e9%82%a3%e4%ba%9b%e8%82%a1%e7%a5%a8%e6%9c%89%e5%b9%b4%e5%ba%95%e4%bd%9c%e5%b8%b3%e8%a1%8c%e6%83%85/)
@@ -469,16 +490,16 @@
 - **場景 1115**：[Mass index](https://www.xq.com.tw/xstrader/mass-index/)
 - **場景 1120**：[凱特納通道](https://www.xq.com.tw/xstrader/%e5%88%a9%e7%94%a8%e5%87%b1%e7%89%b9%e7%b4%8d%e9%80%9a%e9%81%93%e5%92%8c%e6%88%90%e4%ba%a4%e9%87%8f%e8%bf%bd%e8%b9%a4%e4%ba%a4%e6%98%93%e8%b6%a8%e5%8b%a2%e7%9a%84%e7%a9%a9%e5%ae%9a%e6%80%a7/)
 - **場景 1125**：[波動率通道](https://www.xq.com.tw/xstrader/%e6%b3%a2%e5%8b%95%e7%8e%87%e9%80%9a%e9%81%93/)
-- **場景 1126**：[波動率通道](https://www.xq.com.tw/xstrader/%e6%b3%a2%e5%8b%95%e7%8e%87%e9%80%9a%e9%81%93/)
+- **場景 1126**：[波動率通道](https://www.xq.com.tw/xstrader/%e6%b3%a2%e5%8b%95%e7%8e%87%e9%80%9a%e9%81%93/) **[原文有誤]**
 - **場景 1127**：[唐奇安通道](https://www.xq.com.tw/xstrader/%e5%94%90%e5%a5%87%e5%ae%89%e9%80%9a%e9%81%93/)
 - **場景 1128**：[唐奇安通道](https://www.xq.com.tw/xstrader/%e5%94%90%e5%a5%87%e5%ae%89%e9%80%9a%e9%81%93/)
 - **場景 1129**：[唐奇安通道](https://www.xq.com.tw/xstrader/%e5%94%90%e5%a5%87%e5%ae%89%e9%80%9a%e9%81%93/)
 - **場景 1135**：[多方維持線](https://www.xq.com.tw/xstrader/%e5%a4%9a%e6%96%b9%e7%b6%ad%e6%8c%81%e7%b7%9a/)
 - **場景 1138**：[黑棒吞噬紅棒](https://www.xq.com.tw/xstrader/%e9%bb%91%e6%a3%92%e5%90%9e%e5%99%ac%e7%b4%85%e6%a3%92/)
 - **場景 1143**：[個股VIX恐慌指數](https://www.xq.com.tw/xstrader/%e5%80%8b%e8%82%a1vix%e6%81%90%e6%85%8c%e6%8c%87%e6%95%b8/)
-- **場景 1146**：[從今天開盤起算的語法](https://www.xq.com.tw/xstrader/%e5%be%9e%e4%bb%8a%e5%a4%a9%e9%96%8b%e7%9b%a4%e8%b5%b7%e7%ae%97%e7%9a%84%e8%aa%9e%e6%b3%95/)
+- **場景 1146**：[從今天開盤起算的語法](https://www.xq.com.tw/xstrader/%e5%be%9e%e4%bb%8a%e5%a4%a9%e9%96%8b%e7%9b%a4%e8%b5%b7%e7%ae%97%e7%9a%84%e8%aa%9e%e6%b3%95/) **[原文有誤]**
 - **場景 1148**：[開盤後漲多跌少](https://www.xq.com.tw/xstrader/%e9%96%8b%e7%9b%a4%e5%be%8c%e6%bc%b2%e5%a4%9a%e8%b7%8c%e5%b0%91/)
-- **場景 1149**：[開盤後漲多跌少](https://www.xq.com.tw/xstrader/%e9%96%8b%e7%9b%a4%e5%be%8c%e6%bc%b2%e5%a4%9a%e8%b7%8c%e5%b0%91/)
+- **場景 1149**：[開盤後漲多跌少](https://www.xq.com.tw/xstrader/%e9%96%8b%e7%9b%a4%e5%be%8c%e6%bc%b2%e5%a4%9a%e8%b7%8c%e5%b0%91/) **[原文有誤]**
 - **場景 1154**：[adaptive price zone](https://www.xq.com.tw/xstrader/adaptive-price-zone/)
 - **場景 1155**：[Arron oscillator](https://www.xq.com.tw/xstrader/arron-oscillator/)
 - **場景 1157**：[BBand width](https://www.xq.com.tw/xstrader/bband-width/)
@@ -489,7 +510,7 @@
 - **場景 1178**：[開盤五分鐘不回頭](https://www.xq.com.tw/xstrader/%e9%96%8b%e7%9b%a4%e4%ba%94%e5%88%86%e9%90%98%e4%b8%8d%e5%9b%9e%e9%a0%ad/)
 - **場景 1180**：[尋找漲速在加快的股票](https://www.xq.com.tw/xstrader/%e5%b0%8b%e6%89%be%e6%bc%b2%e9%80%9f%e5%9c%a8%e5%8a%a0%e5%bf%ab%e7%9a%84%e8%82%a1%e7%a5%a8-2/)
 - **場景 1182**：[從連續數日的開盤委買張數，找有轉機的股票](https://www.xq.com.tw/xstrader/%e5%be%9e%e9%80%a3%e7%ba%8c%e6%95%b8%e6%97%a5%e7%9a%84%e9%96%8b%e7%9b%a4%e5%a7%94%e8%b2%b7%e5%bc%b5%e6%95%b8%ef%bc%8c%e6%89%be%e6%9c%89%e8%bd%89%e6%a9%9f%e7%9a%84%e8%82%a1%e7%a5%a8/)
-- **場景 1187**：[Larry Williams 短線決勝關鍵點](https://www.xq.com.tw/xstrader/larry-williams-%e7%9f%ad%e7%b7%9a%e6%b1%ba%e5%8b%9d%e9%97%9c%e9%8d%b5%e9%bb%9e/)
+- **場景 1187**：[Larry Williams 短線決勝關鍵點](https://www.xq.com.tw/xstrader/larry-williams-%e7%9f%ad%e7%b7%9a%e6%b1%ba%e5%8b%9d%e9%97%9c%e9%8d%b5%e9%bb%9e/) **[原文有誤]**
 - **場景 1191**：[漲多後的長上影線](https://www.xq.com.tw/xstrader/%e6%bc%b2%e5%a4%9a%e5%be%8c%e7%9a%84%e9%95%b7%e4%b8%8a%e5%bd%b1%e7%b7%9a/)
 - **場景 1192**：[小型股開高不拉回](https://www.xq.com.tw/xstrader/%e5%b0%8f%e5%9e%8b%e8%82%a1%e9%96%8b%e9%ab%98%e4%b8%8d%e6%8b%89%e5%9b%9e/)
 - **場景 1202**：[原子激態法找即將爆發個股](https://www.xq.com.tw/xstrader/%e5%8e%9f%e5%ad%90%e6%bf%80%e6%85%8b%e6%b3%95/)
@@ -501,7 +522,7 @@
 - **場景 1211**：[追蹤熱門股](https://www.xq.com.tw/xstrader/%e8%bf%bd%e8%b9%a4%e7%86%b1%e9%96%80%e8%82%a1/)
 - **場景 1212**：[月賺八萬選股法](https://www.xq.com.tw/xstrader/%e6%9c%88%e8%b3%ba%e5%85%ab%e8%90%ac%e9%81%b8%e8%82%a1%e6%b3%95/)
 - **場景 1215**：[跳島除權策略](https://www.xq.com.tw/xstrader/%e8%b7%b3%e5%b3%b6%e9%99%a4%e6%ac%8a%e7%ad%96%e7%95%a5/)
-- **場景 1216**：[如何找出新一季可能虧錢的公司](https://www.xq.com.tw/xstrader/%e5%a6%82%e4%bd%95%e6%89%be%e5%87%ba%e6%96%b0%e4%b8%80%e5%ad%a3%e5%8f%af%e8%83%bd%e8%99%a7%e9%8c%a2%e7%9a%84%e5%85%ac%e5%8f%b8/)
+- **場景 1216**：[如何找出新一季可能虧錢的公司](https://www.xq.com.tw/xstrader/%e5%a6%82%e4%bd%95%e6%89%be%e5%87%ba%e6%96%b0%e4%b8%80%e5%ad%a3%e5%8f%af%e8%83%bd%e8%99%a7%e9%8c%a2%e7%9a%84%e5%85%ac%e5%8f%b8/) **[原文有誤]**
 - **場景 1220**：[尋找沈寂已久的股票](https://www.xq.com.tw/xstrader/%e5%b0%8b%e6%89%be%e6%b2%88%e5%af%82%e5%b7%b2%e4%b9%85%e7%9a%84%e8%82%a1%e7%a5%a8/)
 - **場景 1221**：[高手們的選股法則之持續成長的好公司](https://www.xq.com.tw/xstrader/%e9%ab%98%e6%89%8b%e5%80%91%e7%9a%84%e9%81%b8%e8%82%a1%e6%b3%95%e5%89%87%e4%b9%8b%e6%8c%81%e7%ba%8c%e6%88%90%e9%95%b7%e7%9a%84%e5%a5%bd%e5%85%ac%e5%8f%b8/)
 - **場景 1225**：[尋找噴出後休息再上攻的股票](https://www.xq.com.tw/xstrader/%e5%b0%8b%e6%89%be%e5%99%b4%e5%87%ba%e5%be%8c%e4%bc%91%e6%81%af%e5%86%8d%e4%b8%8a%e6%94%bb%e7%9a%84%e8%82%a1%e7%a5%a8/)
@@ -521,7 +542,7 @@
 - **場景 867**：[多空趨勢指標](https://www.xq.com.tw/xstrader/%e9%9b%99k%e6%a3%92%e5%8f%af%e4%bb%a5%e5%bb%b6%e4%bc%b8%e7%9a%84%e5%a4%9a%e7%a9%ba%e8%b6%a8%e5%8b%a2%e6%8c%87%e6%a8%99/)
 - **場景 941**：[運用趨勢性指標時，透過股性做確認趨勢是否成形](https://www.xq.com.tw/xstrader/%e9%81%8b%e7%94%a8%e8%b6%a8%e5%8b%a2%e6%80%a7%e6%8c%87%e6%a8%99%e6%99%82%ef%bc%8c%e9%80%8f%e9%81%8e%e8%82%a1%e6%80%a7%e5%81%9a%e7%a2%ba%e8%aa%8d%e8%b6%a8%e5%8b%a2%e6%98%af%e5%90%a6%e6%88%90%e5%bd%a2/)
 - **場景 1130**：[多空趨勢指標](https://www.xq.com.tw/xstrader/%e5%a4%9a%e7%a9%ba%e8%b6%a8%e5%8b%a2%e6%8c%87%e6%a8%99/)
-- **場景 1131**：[多空趨勢指標](https://www.xq.com.tw/xstrader/%e5%a4%9a%e7%a9%ba%e8%b6%a8%e5%8b%a2%e6%8c%87%e6%a8%99/)
+- **場景 1131**：[多空趨勢指標](https://www.xq.com.tw/xstrader/%e5%a4%9a%e7%a9%ba%e8%b6%a8%e5%8b%a2%e6%8c%87%e6%a8%99/) **[原文有誤]**
 - **場景 1166**：[移動平均線再平均指標](https://www.xq.com.tw/xstrader/%e7%a7%bb%e5%8b%95%e5%b9%b3%e5%9d%87%e7%b7%9a%e5%86%8d%e5%b9%b3%e5%9d%87%e6%8c%87%e6%a8%99/)
 - **場景 1198**：[布林通道指標](https://www.xq.com.tw/xstrader/%e5%b8%83%e6%9e%97%e9%80%9a%e9%81%93%e6%8c%87%e6%a8%99/)
 - **場景 1199**：[布林通道指標](https://www.xq.com.tw/xstrader/%e5%b8%83%e6%9e%97%e9%80%9a%e9%81%93%e6%8c%87%e6%a8%99/)
@@ -596,7 +617,7 @@
 - **場景 1114**：[先進指標Zero Lag HeikinAshi](https://www.xq.com.tw/xstrader/%e5%85%88%e9%80%b2%e6%8c%87%e6%a8%99zero-lag-heikinashi/)
 - **場景 1132**：[多空點數指標](https://www.xq.com.tw/xstrader/%e5%a4%9a%e7%a9%ba%e9%bb%9e%e6%95%b8%e6%8c%87%e6%a8%99/)
 - **場景 1139**：[外盤成交比例指標](https://www.xq.com.tw/xstrader/%e5%a4%96%e7%9b%a4%e6%88%90%e4%ba%a4%e6%af%94%e4%be%8b%e6%8c%87%e6%a8%99/)
-- **場景 1144**：[交易活躍度指標](https://www.xq.com.tw/xstrader/%e4%ba%a4%e6%98%93%e7%95%b0%e5%b8%b8%e6%b4%bb%e8%ba%8d%e6%8c%87%e6%a8%99/)
+- **場景 1144**：[交易活躍度指標](https://www.xq.com.tw/xstrader/%e4%ba%a4%e6%98%93%e7%95%b0%e5%b8%b8%e6%b4%bb%e8%ba%8d%e6%8c%87%e6%a8%99/) **[原文有誤]**
 - **場景 1152**：[不明買盤指標](https://www.xq.com.tw/xstrader/%e4%b8%8d%e6%98%8e%e8%b2%b7%e7%9b%a4%e6%8c%87%e6%a8%99/)
 - **場景 1153**：[MA再平均指標](https://www.xq.com.tw/xstrader/809/)
 - **場景 1156**：[築底指標](https://www.xq.com.tw/xstrader/%e7%af%89%e5%ba%95%e6%8c%87%e6%a8%99-2/)
@@ -684,7 +705,7 @@
 ### 策略雷達（2）
 
 - **場景 707**：[雞尾酒策略雷達的函數化](https://www.xq.com.tw/xstrader/%e9%9b%9e%e5%b0%be%e9%85%92%e7%ad%96%e7%95%a5%e9%9b%b7%e9%81%94%e7%9a%84%e5%87%bd%e6%95%b8%e5%8c%96/)
-- **場景 1111**：[合併多重訊號到單一警示retmsg的應用](https://www.xq.com.tw/xstrader/%e5%90%88%e4%bd%b5%e5%a4%9a%e9%87%8d%e8%a8%8a%e8%99%9f%e5%88%b0%e5%96%ae%e4%b8%80%e8%ad%a6%e7%a4%baretmsg%e7%9a%84%e6%87%89%e7%94%a8/)
+- **場景 1111**：[合併多重訊號到單一警示retmsg的應用](https://www.xq.com.tw/xstrader/%e5%90%88%e4%bd%b5%e5%a4%9a%e9%87%8d%e8%a8%8a%e8%99%9f%e5%88%b0%e5%96%ae%e4%b8%80%e8%ad%a6%e7%a4%baretmsg%e7%9a%84%e6%87%89%e7%94%a8/) **[原文有誤]**
 
 ## 函數（5 個場景）
 
@@ -693,7 +714,7 @@
 - **場景 677**：[以週轉率為例，介紹自訂函數及其應用](https://www.xq.com.tw/xstrader/%e4%bb%a5%e9%80%b1%e8%bd%89%e7%8e%87%e7%82%ba%e4%be%8b%ef%bc%8c%e4%bb%8b%e7%b4%b9%e8%87%aa%e8%a8%82%e5%87%bd%e6%95%b8%e5%8f%8a%e5%85%b6%e6%87%89%e7%94%a8/)
 - **場景 678**：[以週轉率為例，介紹自訂函數及其應用](https://www.xq.com.tw/xstrader/%e4%bb%a5%e9%80%b1%e8%bd%89%e7%8e%87%e7%82%ba%e4%be%8b%ef%bc%8c%e4%bb%8b%e7%b4%b9%e8%87%aa%e8%a8%82%e5%87%bd%e6%95%b8%e5%8f%8a%e5%85%b6%e6%87%89%e7%94%a8/)
 - **場景 930**：[計算區間漲跌幅的自訂函數](https://www.xq.com.tw/xstrader/%e8%a8%88%e7%ae%97%e5%8d%80%e9%96%93%e6%bc%b2%e8%b7%8c%e5%b9%85%e7%9a%84%e8%87%aa%e8%a8%82%e5%87%bd%e6%95%b8/)
-- **場景 931**：[計算區間漲跌幅的自訂函數](https://www.xq.com.tw/xstrader/%e8%a8%88%e7%ae%97%e5%8d%80%e9%96%93%e6%bc%b2%e8%b7%8c%e5%b9%85%e7%9a%84%e8%87%aa%e8%a8%82%e5%87%bd%e6%95%b8/)
+- **場景 931**：[計算區間漲跌幅的自訂函數](https://www.xq.com.tw/xstrader/%e8%a8%88%e7%ae%97%e5%8d%80%e9%96%93%e6%bc%b2%e8%b7%8c%e5%b9%85%e7%9a%84%e8%87%aa%e8%a8%82%e5%87%bd%e6%95%b8/) **[原文有誤]**
 - **場景 987**：[自訂函數](https://www.xq.com.tw/xstrader/%e8%87%aa%e8%a8%82%e5%87%bd%e6%95%b8/)
 
 ## 工具與心得（22 個場景）
@@ -707,7 +728,7 @@
 - **場景 718**：[個股儀表板step by step](https://www.xq.com.tw/xstrader/%e5%80%8b%e8%82%a1%e5%84%80%e8%a1%a8%e6%9d%bfstep-by-step/)
 - **場景 743**：[打造個股儀表板](https://www.xq.com.tw/xstrader/%e6%89%93%e9%80%a0%e5%80%8b%e8%82%a1%e5%84%80%e8%a1%a8%e6%9d%bf/)
 - **場景 748**：[打造自己的大盤多空函數](https://www.xq.com.tw/xstrader/%e6%89%93%e9%80%a0%e8%87%aa%e5%b7%b1%e7%9a%84%e5%a4%a7%e7%9b%a4%e5%a4%9a%e7%a9%ba%e5%87%bd%e6%95%b8/)
-- **場景 749**：[打造自己的大盤多空函數](https://www.xq.com.tw/xstrader/%e6%89%93%e9%80%a0%e8%87%aa%e5%b7%b1%e7%9a%84%e5%a4%a7%e7%9b%a4%e5%a4%9a%e7%a9%ba%e5%87%bd%e6%95%b8/)
+- **場景 749**：[打造自己的大盤多空函數](https://www.xq.com.tw/xstrader/%e6%89%93%e9%80%a0%e8%87%aa%e5%b7%b1%e7%9a%84%e5%a4%a7%e7%9b%a4%e5%a4%9a%e7%a9%ba%e5%87%bd%e6%95%b8/) **[原文有誤]**
 - **場景 750**：[打造自己的大盤多空函數](https://www.xq.com.tw/xstrader/%e6%89%93%e9%80%a0%e8%87%aa%e5%b7%b1%e7%9a%84%e5%a4%a7%e7%9b%a4%e5%a4%9a%e7%a9%ba%e5%87%bd%e6%95%b8/)
 - **場景 895**：[這個盤接下來到底會不會大跌?     ~ 建構專屬的大盤儀表板](https://www.xq.com.tw/xstrader/%e9%80%99%e5%80%8b%e7%9b%a4%e6%8e%a5%e4%b8%8b%e4%be%86%e5%88%b0%e5%ba%95%e6%9c%83%e4%b8%8d%e6%9c%83%e5%a4%a7%e8%b7%8c-%e5%bb%ba%e6%a7%8b%e5%b0%88%e5%b1%ac%e7%9a%84%e5%a4%a7%e7%9b%a4%e5%84%80/)
 - **場景 896**：[這個盤接下來到底會不會大跌?     ~ 建構專屬的大盤儀表板](https://www.xq.com.tw/xstrader/%e9%80%99%e5%80%8b%e7%9b%a4%e6%8e%a5%e4%b8%8b%e4%be%86%e5%88%b0%e5%ba%95%e6%9c%83%e4%b8%8d%e6%9c%83%e5%a4%a7%e8%b7%8c-%e5%bb%ba%e6%a7%8b%e5%b0%88%e5%b1%ac%e7%9a%84%e5%a4%a7%e7%9b%a4%e5%84%80/)
