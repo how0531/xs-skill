@@ -101,7 +101,7 @@ DIGEST 條數、鏡像項目數、eval 數也有同樣的多處同步問題，�
 python3 scripts/build-examples-index.py            # 重建場景索引
 python3 scripts/write-eval-metadata.py [WORKSPACE]  # 產出 eval metadata（路徑可帶參數或用 XS_EVAL_WORKSPACE）
 python3 scripts/build-preset-examples.py <Preset路徑> # 重建 references/preset/（需先 clone 官方 Preset）
-python3 scripts/crawl_xshelp.py [--only 分類CODE]   # 重爬 XSHelp 鏡像（--only 只重生單一分類並更新 INDEX 該列）
+python3 scripts/crawl_xshelp.py [--only 分類CODE]   # 重爬 XSHelp 鏡像（--only 只重生單一分類並更新 INDEX 該列，也會跑 rest 掃描補條目）
 python3 scripts/build-xshelp-aliases.py [--dump JSON] # 重建 ALIASES.md（線上抓 rest?a= 或讀已存的回應）
 python3 scripts/xs_check.py [--no-style] <檔案>     # XS 靜態檢查（.xs 或含 ```xs／```delphi 區塊的 .md）
 python3 scripts/check-consistency.py                # 計數同步點一致性檢查

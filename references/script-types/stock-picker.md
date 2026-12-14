@@ -42,7 +42,12 @@ if myRank.pos <= 100 then ret = 1;  // 前 100 名
 | `value`    | retval 回傳數值                 | `myRank.value`    |
 | `avgvalue` | 所有商品 value 的平均值         | `myRank.avgvalue` |
 | `medvalue` | 所有商品 value 的中位數         | `myRank.medvalue` |
+| `minvalue` / `maxvalue` | 所有商品 value 的最小值／最大值 | `myRank.maxvalue` |
+| `Q1` / `Q3` | value 由小到大排序後 25%／75% 位置的數值 | `myRank.Q3` |
+| `isvalid`  | 0 或 1；0 代表這檔沒有加入排行（沒指定 retval 或執行出錯） | `if myRank.isvalid = 1 then ...` |
 
+> 屬性清單依官方 xshelp/DECLARATION.md「Rank」。
+>
 > `.range` vs `.pr`：兩者都是百分位，但方向相反。`.range` 越小越前（第一名趨近 0）；`.pr` 越大越前（第一名=100）。取「前段班」用 `.range <= 5` 或 `.pr >= 95`。
 
 #### Rank 語法注意事項

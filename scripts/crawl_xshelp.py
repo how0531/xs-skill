@@ -9,6 +9,7 @@
     python crawl_xshelp.py --only GENERALFUNC   # 只爬單一分類（測試用）
 """
 import argparse
+import glob
 import html
 import io
 import json
@@ -153,6 +154,14 @@ def crawl_keyword_category(section, code, cname, cache_dir, list_html):
             else:
                 title, desc = parse_article(page)
                 title, syntax = title or a, ""
+            if not desc.strip() and not syntax.strip():
+                # api?／article? 子頁對部分關鍵字（Rank、Group、RetVal 等）只回空殼，
+                # 站內左側選單用的 ?HelpName=X&group=分類 才有完整內文
+                alt_key = "kwh_%s_%s.html" % (code, re.sub(r"[^\w\-]", "_", a))
+                alt = fetch(f"{BASE}/XSHelp/?HelpName={urllib.parse.quote(a)}&group={code}", cache_dir, alt_key)
+                alt_title, alt_desc = parse_article(alt)
+                if alt_desc.strip():
+                    title, desc = alt_title or title, alt_desc
             results.append({"name": title, "cname": "", "syntax": syntax, "desc": desc})
         except Exception as e:
             print(f"  [WARN] {code}/{a}: {e}", flush=True)
@@ -193,9 +202,42 @@ def rest_item(it):
             "desc": html_to_md((it.get("fulldesc") or "").replace("\r\n", "\n\n"))}
 
 
-def sweep_rest(cats, cache_dir):
+KEYWORD_CODES = set(FATHER_ROUTE.values()) - {"ATTRFIELD"}
+
+
+def fill_keyword_page(item, code, cache_dir):
+    """rest 對部分關鍵字（Rank、Group、RetVal 等）只回名稱、沒有內文；
+    站內左側選單用的 ?HelpName=X&group=分類 頁才有完整說明，空的就改抓這頁。"""
+    if item["syntax"].strip() or item["desc"].strip() or code not in KEYWORD_CODES:
+        return item
+    key = "kwh_%s_%s.html" % (code, re.sub(r"[^\w\-]", "_", item["name"]))
+    try:
+        page = fetch(f"{BASE}/XSHelp/?HelpName={urllib.parse.quote(item['name'])}&group={code}", cache_dir, key)
+        _, body = parse_article(page)
+        item["desc"] = body
+    except Exception as e:
+        print(f"  [WARN] {code}/{item['name']}: {e}", flush=True)
+    return item
+
+
+def existing_names(exclude_code):
+    """--only 模式用：鏡像中其他分類已有的條目名稱（小寫），避免掃描時重複收錄。"""
+    names = set()
+    for path in glob.glob(os.path.join(OUT_DIR, "*.md")):
+        code = os.path.basename(path)[:-3]
+        if code in (exclude_code, "INDEX", "DIGEST", "ALIASES"):
+            continue
+        with io.open(path, encoding="utf-8") as f:
+            for line in f:
+                if line.startswith("## "):
+                    names.add(line[3:].strip().split("（", 1)[0].strip().lower())
+    return names
+
+
+def sweep_rest(cats, cache_dir, extra_have=()):
     """官網搜尋 rest API 全面掃描：找出分類選單漏掉的條目，補進對應分類。
-    新增分類：ATTRFIELD（屬性欄位=GetSymbolInfo 商品資訊欄位，選單完全沒有）。"""
+    新增分類：ATTRFIELD（屬性欄位=GetSymbolInfo 商品資訊欄位，選單完全沒有）。
+    extra_have：--only 模式下其他分類已有的名稱，視同已收錄。"""
     union = {}
     for t in SWEEP_TERMS:
         key = "rest_sweep_%s.json" % re.sub(r"[^\w]", "_", t)
@@ -204,7 +246,7 @@ def sweep_rest(cats, cache_dir):
                 union[it["id"]] = it
         except Exception as e:
             print(f"  [WARN] sweep {t}: {e}", flush=True)
-    have = {i["name"].strip().lower() for c in cats for i in c["items"]}
+    have = {i["name"].strip().lower() for c in cats for i in c["items"]} | set(extra_have)
     # categoryid → code 對映（由已入庫條目投票）
     cid_map = {}
     for it in union.values():
@@ -228,7 +270,7 @@ def sweep_rest(cats, cache_dir):
             if target is None:
                 target = {"section": "其他", "code": "RESTMISC", "cname": "搜尋API補遺", "items": []}
                 cats.append(target)
-        target["items"].append(rest_item(it))
+        target["items"].append(fill_keyword_page(rest_item(it), target["code"], cache_dir))
         added[target["code"]] = added.get(target["code"], 0) + 1
     if attr_items:
         cats.append({"section": "屬性欄位", "code": "ATTRFIELD",
@@ -341,6 +383,10 @@ def main():
 
     if not args.only:
         sweep_rest(cats, args.cache)  # 補選單外條目（屬性欄位、關鍵字全字典、試搓欄位等）
+    else:
+        # --only 也要跑掃描，否則重生的分類會少掉全站掃描補入的條目；只保留指定分類
+        sweep_rest(cats, args.cache, existing_names(args.only))
+        cats = [c for c in cats if c["code"] == args.only]
 
     idx = ["# XSHelp 官方文件索引", "",
            f"> 來源：{BASE}/XSHelp/ ；重跑 `python scripts/crawl_xshelp.py` 可更新（有快取，全新抓取先刪 references/xshelp/.cache）",
